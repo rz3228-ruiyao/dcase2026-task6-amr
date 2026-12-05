@@ -1,0 +1,84 @@
+# Experimental design
+
+Everything below is decided on the development-validation split only. The development-test split is scored only for a
+locked configuration (see RESULTS.md for how often and with which systems).
+
+## Data
+
+| Split | Queries | Used for |
+|---|---:|---|
+| CASTELLA development-train | 2,182 (2,069 with candidates from every detector) | training detectors and the re-ranker |
+| CASTELLA development-validation | 352 queries, 178 recordings, 973 reference intervals (341 queries with every detector) | model selection, all ablations |
+| CASTELLA development-test | 1,347 (1,333 with audio for every detector; 14 queries whose WAV is missing fall back to the KAIST-only re-ranker) | final numbers only |
+| Clotho-Moment (synthetic) | — | pre-training of our KAIST-recipe detectors (the detectors are then fine-tuned on CASTELLA) |
+
+Reference intervals are in whole seconds; a query may have several reference intervals.
+
+## Metrics
+
+- **R1@0.7** (official): share of queries whose top-ranked interval reaches IoU ≥ 0.7 with any reference interval.
+  On validation we report it as a count of queries out of 341 ("first hits").
+- **R1@0.5**: the same with IoU ≥ 0.5.
+- **Top-10 coverage**: queries with at least one of the ten output intervals at IoU ≥ 0.7 — an upper bound for re-ranking.
+- **mAP**: the official DCASE / QVHighlights mean average precision over IoU thresholds 0.5:0.05:0.95 on the ten ranked intervals.
+- **Pool coverage**: queries where any candidate in the pool reaches IoU ≥ 0.7 — an upper bound for the re-ranker.
+
+## Systems
+
+- **KAIST System 3, released rule**: the released checkpoint's ten refined slots plus its saliency proposals, ordered by
+  the authors' scores (K = orange only, G = orange + green, the authors' fusion).
+- **Final system (RRM)**: pool = KAIST orange + green + overlapping-window detector + 2-second-window detector
+  (all detectors BiMamba); the re-ranker reads the KAIST-recipe fold memory and the overlapping-window fold memory
+  (4 segments each), the text, 5 box / score numbers and 6 CLAP / novelty numbers; pointwise IoU regression;
+  exact de-duplication of the output.
+
+## Protocol
+
+- Every re-ranker configuration is trained with 12 seeds (2023, 42, 17, 7, 99, 123, 11, 13, 19, 29, 31, 37),
+  20 epochs, AdamW lr 1e-4, batch 32, d = 128, 1 layer; the epoch with the best validation R1@0.7 is kept.
+- **Cross-fitting.** The training recordings are split into 4 folds. For each detector family 4 fold models are trained,
+  each without one fold. A training query's memory comes from the fold model that never saw its recording; at validation
+  the re-ranker is applied with each of the 4 fold memories and the 4 scores are averaged.
+- **Paired comparison.** Two configurations are compared on the same 341 queries, seed by seed. The uncertainty is a
+  bootstrap over recordings (queries of one recording are resampled together), 5,000 resamples.
+- **Decision rule (fixed before looking at results).** A change counts only if it moves the mean number of first hits
+  by at least 3 queries (≈ 0.9 points of R1@0.7) **and** at least 8 of the 12 seeds move the same way.
+  For an ablation: removing a piece "hurts" when the system loses ≥ 3 with ≥ 8/12 seeds lower; "helps" when it gains
+  ≥ 3 with ≥ 8/12 seeds higher; otherwise the piece's effect is "not measurable".
+
+## Questions and arms
+
+Every ablation arm is the final system with exactly one thing removed or replaced.
+
+### Block 1 — several detectors on the input side
+
+| Arm | Change | Question |
+|---|---|---|
+| `noW` | drop the 2-second-window detector's candidates | does the 2 s window add candidates the re-ranker can use? |
+| `noR` | drop the overlapping-window detector's candidates | same for the overlapping window |
+| `noRW` | drop both (KAIST pool only) | the value of adding our own detectors at all |
+| `noG` | drop KAIST's saliency proposals | the value of the saliency path |
+| `noO` | drop KAIST's refined slots | the value of the DETR path |
+| `kmem` | read only the KAIST-recipe fold memory (4 segments instead of 8) | does a second detector's memory help the re-ranker? |
+
+### Block 2 — the re-ranker
+
+| Arm | Change | Question |
+|---|---|---|
+| untrained | order the same pool by each detector's own score | does a learned ranking beat the detectors' scores? |
+| `list` | listwise (softmax over the query's candidates) instead of pointwise IoU regression | which loss |
+| `notext` | no cross-attention to the text tokens | does reading the text help beyond the detectors' scores? |
+| `noset` | no self-attention between candidates | does comparing candidates help? |
+| `nop` | the detectors' scores are not given to the re-ranker | how much does it lean on them? |
+| `nosem` | no 6 CLAP / novelty numbers | value of the explicit text–audio similarity and boundary-change numbers |
+| `inside` | only the "inside" segment of each memory (edges and outside masked) | does seeing the edges and the context matter? |
+| `noxf` | memories from detectors trained on all training recordings instead of cross-fitted folds | does cross-fitting matter? |
+| no dedup | keep identical intervals in the output | effect on top-10 and mAP (R1 is unchanged by construction) |
+
+### The 160 ms fine features (proposal modification 2)
+
+Run earlier, on the KAIST detector alone (all with BiMamba); each compared with the same setup at 1 s resolution:
+fine tokens in the refinement head; a 2 Hz versus 1 Hz refinement head; an ideal "pick the boundary" set-up for the
+re-ranker; gated fine tokens added to the KAIST input (frozen and fine-tuned); the fine-tuned detector's candidates fed to
+the re-ranker (proposal's E3); and a probe of how well 160 ms, 0.5 s and 1 s M2D-CLAP vectors separate inside from outside
+near exact boundaries (CASTELLA and Clotho-Moment).

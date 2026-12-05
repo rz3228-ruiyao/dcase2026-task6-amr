@@ -1,0 +1,679 @@
+[
+ {
+  "repo": "evaluation/local_report.py",
+  "original": "evaluation/local_report.py",
+  "original_sha256_8": "b7b08959",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "ab47d68e"
+ },
+ {
+  "repo": "evaluation/metrics.py",
+  "original": "evaluation/metrics.py",
+  "original_sha256_8": "ada6d8fd",
+  "path_names_patched": false,
+  "repo_sha256_8": "ada6d8fd"
+ },
+ {
+  "repo": "evaluation/train_local.py",
+  "original": "evaluation/train_local.py",
+  "original_sha256_8": "548dd0e2",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "70933e7c"
+ },
+ {
+  "repo": "evaluation/val_report.py",
+  "original": "evaluation/val_report.py",
+  "original_sha256_8": "dd4f55ab",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "6fe31181"
+ },
+ {
+  "repo": "features/bulk_audio.py",
+  "original": "features/bulk_audio.py",
+  "original_sha256_8": "b1012016",
+  "path_names_patched": false,
+  "repo_sha256_8": "b1012016"
+ },
+ {
+  "repo": "features/extract.py",
+  "original": "features/extract.py",
+  "original_sha256_8": "09f367f9",
+  "path_names_patched": false,
+  "repo_sha256_8": "09f367f9"
+ },
+ {
+  "repo": "features/prepare.py",
+  "original": "features/prepare.py",
+  "original_sha256_8": "82be842b",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "8e7276c4"
+ },
+ {
+  "repo": "features/timeline.py",
+  "original": "features/timeline.py",
+  "original_sha256_8": "10d14dfb",
+  "path_names_patched": false,
+  "repo_sha256_8": "10d14dfb"
+ },
+ {
+  "repo": "features/verify.py",
+  "original": "features/verify.py",
+  "original_sha256_8": "4f1c917c",
+  "path_names_patched": false,
+  "repo_sha256_8": "4f1c917c"
+ },
+ {
+  "repo": "gpu_job.py",
+  "original": "gpu_job.py",
+  "original_sha256_8": "f8984d5b",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "27d4c8f0"
+ },
+ {
+  "repo": "quality_rank.py",
+  "original": "quality_rank.py",
+  "original_sha256_8": "0e87162c",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "08ea0c46"
+ },
+ {
+  "repo": "runner/accelerated_ops.py",
+  "original": "runner/accelerated_ops.py",
+  "original_sha256_8": "5b1274c6",
+  "path_names_patched": false,
+  "repo_sha256_8": "5b1274c6"
+ },
+ {
+  "repo": "runner/clotho_pack.py",
+  "original": "runner/clotho_pack.py",
+  "original_sha256_8": "b2f9a4de",
+  "path_names_patched": false,
+  "repo_sha256_8": "b2f9a4de"
+ },
+ {
+  "repo": "runner/controlled.py",
+  "original": "runner/controlled.py",
+  "original_sha256_8": "c4103fca",
+  "path_names_patched": false,
+  "repo_sha256_8": "c4103fca"
+ },
+ {
+  "repo": "runner/cuda_scan.py",
+  "original": "runner/cuda_scan.py",
+  "original_sha256_8": "b5696d22",
+  "path_names_patched": false,
+  "repo_sha256_8": "b5696d22"
+ },
+ {
+  "repo": "runner/detector_io.py",
+  "original": "runner/detector_io.py",
+  "original_sha256_8": "f5a21f28",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "4a6455d9"
+ },
+ {
+  "repo": "runner/evaluate_saliency_fusion.py",
+  "original": "runner/evaluate_saliency_fusion.py",
+  "original_sha256_8": "445a6b84",
+  "path_names_patched": true,
+  "repo_sha256_8": "66e713b8"
+ },
+ {
+  "repo": "runner/o23.py",
+  "original": "runner/o23.py",
+  "original_sha256_8": "3b87c068",
+  "path_names_patched": false,
+  "repo_sha256_8": "3b87c068"
+ },
+ {
+  "repo": "runner/replay_bimamba_weights.py",
+  "original": "runner/replay_bimamba_weights.py",
+  "original_sha256_8": "cb149e7b",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "240719ca"
+ },
+ {
+  "repo": "runner/score_saliency_fusion.py",
+  "original": "runner/score_saliency_fusion.py",
+  "original_sha256_8": "4164e69c",
+  "path_names_patched": true,
+  "repo_sha256_8": "78aa486e"
+ },
+ {
+  "repo": "runner/train_detector.py",
+  "original": "runner/train_detector.py",
+  "original_sha256_8": "c40be5e6",
+  "path_names_patched": false,
+  "repo_sha256_8": "c40be5e6"
+ },
+ {
+  "repo": "runner/training_speed.py",
+  "original": "runner/training_speed.py",
+  "original_sha256_8": "46c864ca",
+  "path_names_patched": false,
+  "repo_sha256_8": "46c864ca"
+ },
+ {
+  "repo": "runner/variants.py",
+  "original": "runner/variants.py",
+  "original_sha256_8": "3d751daa",
+  "path_names_patched": false,
+  "repo_sha256_8": "3d751daa"
+ },
+ {
+  "repo": "kaist_recipe/extend_pretrain.py",
+  "original": "单会话训练/extend_pretrain.py",
+  "original_sha256_8": "f15b1b69",
+  "path_names_patched": false,
+  "repo_sha256_8": "f15b1b69"
+ },
+ {
+  "repo": "kaist_recipe/independent_quality.py",
+  "original": "单会话训练/independent_quality.py",
+  "original_sha256_8": "a5a7ff09",
+  "path_names_patched": false,
+  "repo_sha256_8": "a5a7ff09"
+ },
+ {
+  "repo": "kaist_recipe/joint_fusion.py",
+  "original": "单会话训练/joint_fusion.py",
+  "original_sha256_8": "5a629236",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "eff97e54"
+ },
+ {
+  "repo": "kaist_recipe/local_calibration.py",
+  "original": "单会话训练/local_calibration.py",
+  "original_sha256_8": "22a37743",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "c407245a"
+ },
+ {
+  "repo": "kaist_recipe/priority_rank.py",
+  "original": "单会话训练/priority_rank.py",
+  "original_sha256_8": "d036b5f9",
+  "path_names_patched": false,
+  "repo_sha256_8": "d036b5f9"
+ },
+ {
+  "repo": "kaist_recipe/rank_calibration.py",
+  "original": "单会话训练/rank_calibration.py",
+  "original_sha256_8": "c3991f45",
+  "path_names_patched": false,
+  "repo_sha256_8": "c3991f45"
+ },
+ {
+  "repo": "kaist_recipe/record_pair.py",
+  "original": "单会话训练/record_pair.py",
+  "original_sha256_8": "645d945a",
+  "path_names_patched": false,
+  "repo_sha256_8": "645d945a"
+ },
+ {
+  "repo": "kaist_recipe/remaining_stages.py",
+  "original": "单会话训练/remaining_stages.py",
+  "original_sha256_8": "4b8e0d5e",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "d8456549"
+ },
+ {
+  "repo": "kaist_recipe/slot_capacity.py",
+  "original": "单会话训练/slot_capacity.py",
+  "original_sha256_8": "f4dfa36d",
+  "path_names_patched": false,
+  "repo_sha256_8": "f4dfa36d"
+ },
+ {
+  "repo": "kaist_recipe/whu_evaluate.py",
+  "original": "单会话训练/whu_evaluate.py",
+  "original_sha256_8": "d3498f11",
+  "path_names_patched": false,
+  "repo_sha256_8": "d3498f11"
+ },
+ {
+  "repo": "detector/build_overlay.py",
+  "original": "完全版/build_overlay.py",
+  "original_sha256_8": "3a8bb996",
+  "path_names_patched": false,
+  "repo_sha256_8": "3a8bb996"
+ },
+ {
+  "repo": "detector/cache_v.py",
+  "original": "完全版/cache_v.py",
+  "original_sha256_8": "45d6aa1b",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "91a59009"
+ },
+ {
+  "repo": "detector/extract_testtime.py",
+  "original": "完全版/extract_testtime.py",
+  "original_sha256_8": "96350421",
+  "path_names_patched": false,
+  "repo_sha256_8": "96350421"
+ },
+ {
+  "repo": "detector/full_queue.py",
+  "original": "完全版/full_queue.py",
+  "original_sha256_8": "6a8d7296",
+  "path_names_patched": false,
+  "repo_sha256_8": "6a8d7296"
+ },
+ {
+  "repo": "detector/fulltest_v.py",
+  "original": "完全版/fulltest_v.py",
+  "original_sha256_8": "f3cbee17",
+  "path_names_patched": false,
+  "repo_sha256_8": "f3cbee17"
+ },
+ {
+  "repo": "detector/fv_common.py",
+  "original": "完全版/fv_common.py",
+  "original_sha256_8": "df6b34e9",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "c53e4aff"
+ },
+ {
+  "repo": "detector/gpu_run_v.py",
+  "original": "完全版/gpu_run_v.py",
+  "original_sha256_8": "22b9688c",
+  "path_names_patched": false,
+  "repo_sha256_8": "22b9688c"
+ },
+ {
+  "repo": "detector/train_v.py",
+  "original": "完全版/train_v.py",
+  "original_sha256_8": "237be5d4",
+  "path_names_patched": true,
+  "repo_sha256_8": "13392974"
+ },
+ {
+  "repo": "detector/xfit_cache.py",
+  "original": "完全版/xfit_cache.py",
+  "original_sha256_8": "161edfff",
+  "path_names_patched": false,
+  "repo_sha256_8": "161edfff"
+ },
+ {
+  "repo": "fine_160ms/b4_local.py",
+  "original": "快速验证/b4_local.py",
+  "original_sha256_8": "f111525b",
+  "path_names_patched": false,
+  "repo_sha256_8": "23d7b618"
+ },
+ {
+  "repo": "fine_160ms/common.py",
+  "original": "快速验证/common.py",
+  "original_sha256_8": "f638d015",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "24ce2951"
+ },
+ {
+  "repo": "fine_160ms/d2_probe.py",
+  "original": "快速验证/d2_probe.py",
+  "original_sha256_8": "af9c0686",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "f35645cc"
+ },
+ {
+  "repo": "fine_160ms/d2b_probe.py",
+  "original": "快速验证/d2b_probe.py",
+  "original_sha256_8": "19307a84",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "d6dd881f"
+ },
+ {
+  "repo": "fine_160ms/extract_fine.py",
+  "original": "快速验证/extract_fine.py",
+  "original_sha256_8": "a2b6b3a2",
+  "path_names_patched": false,
+  "repo_sha256_8": "a2b6b3a2"
+ },
+ {
+  "repo": "fine_160ms/fusion_variants.py",
+  "original": "快速验证/fusion_variants.py",
+  "original_sha256_8": "859aa2fe",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "a8b6dea4"
+ },
+ {
+  "repo": "fine_160ms/quick_queue.py",
+  "original": "快速验证/quick_queue.py",
+  "original_sha256_8": "afc2325b",
+  "path_names_patched": false,
+  "repo_sha256_8": "afc2325b"
+ },
+ {
+  "repo": "fine_160ms/quick_stages.py",
+  "original": "快速验证/quick_stages.py",
+  "original_sha256_8": "2890f5b0",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "216c66a7"
+ },
+ {
+  "repo": "fine_160ms/train_arm.py",
+  "original": "快速验证/train_arm.py",
+  "original_sha256_8": "8dfbbf1a",
+  "path_names_patched": true,
+  "repo_sha256_8": "8c6619f0"
+ },
+ {
+  "repo": "reranker/bm2_check.py",
+  "original": "重排器/bm2_check.py",
+  "original_sha256_8": "18c2d08f",
+  "path_names_patched": false,
+  "repo_sha256_8": "18c2d08f"
+ },
+ {
+  "repo": "reranker/bm2_queue.py",
+  "original": "重排器/bm2_queue.py",
+  "original_sha256_8": "bb580511",
+  "path_names_patched": false,
+  "repo_sha256_8": "bb580511"
+ },
+ {
+  "repo": "reranker/bm_ablate.py",
+  "original": "重排器/bm_ablate.py",
+  "original_sha256_8": "3dfbd46c",
+  "path_names_patched": false,
+  "repo_sha256_8": "3dfbd46c"
+ },
+ {
+  "repo": "reranker/bm_check.py",
+  "original": "重排器/bm_check.py",
+  "original_sha256_8": "7d470b61",
+  "path_names_patched": false,
+  "repo_sha256_8": "7d470b61"
+ },
+ {
+  "repo": "reranker/bm_final.py",
+  "original": "重排器/bm_final.py",
+  "original_sha256_8": "a00d7512",
+  "path_names_patched": false,
+  "repo_sha256_8": "a00d7512"
+ },
+ {
+  "repo": "reranker/bm_fullpool.py",
+  "original": "重排器/bm_fullpool.py",
+  "original_sha256_8": "d9e6bef9",
+  "path_names_patched": false,
+  "repo_sha256_8": "d9e6bef9"
+ },
+ {
+  "repo": "reranker/bm_hp.py",
+  "original": "重排器/bm_hp.py",
+  "original_sha256_8": "fd6a72ec",
+  "path_names_patched": false,
+  "repo_sha256_8": "fd6a72ec"
+ },
+ {
+  "repo": "reranker/bm_pool.py",
+  "original": "重排器/bm_pool.py",
+  "original_sha256_8": "358985c5",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "8a46723c"
+ },
+ {
+  "repo": "reranker/bm_queue.py",
+  "original": "重排器/bm_queue.py",
+  "original_sha256_8": "aa27aa6c",
+  "path_names_patched": false,
+  "repo_sha256_8": "087c47d1"
+ },
+ {
+  "repo": "reranker/bm_test_queue.py",
+  "original": "重排器/bm_test_queue.py",
+  "original_sha256_8": "c662fa24",
+  "path_names_patched": false,
+  "repo_sha256_8": "c662fa24"
+ },
+ {
+  "repo": "reranker/build.py",
+  "original": "重排器/build.py",
+  "original_sha256_8": "5c4e890a",
+  "path_names_patched": false,
+  "repo_sha256_8": "c0671492"
+ },
+ {
+  "repo": "reranker/bx_check.py",
+  "original": "重排器/bx_check.py",
+  "original_sha256_8": "d30bac10",
+  "path_names_patched": false,
+  "repo_sha256_8": "d30bac10"
+ },
+ {
+  "repo": "reranker/common.py",
+  "original": "重排器/common.py",
+  "original_sha256_8": "ce0f6c66",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "dfcee0f2"
+ },
+ {
+  "repo": "reranker/dmrep.py",
+  "original": "重排器/dmrep.py",
+  "original_sha256_8": "7a181563",
+  "path_names_patched": false,
+  "repo_sha256_8": "7a181563"
+ },
+ {
+  "repo": "reranker/enc_check.py",
+  "original": "重排器/enc_check.py",
+  "original_sha256_8": "b4310be4",
+  "path_names_patched": false,
+  "repo_sha256_8": "b4310be4"
+ },
+ {
+  "repo": "reranker/ex_queue.py",
+  "original": "重排器/ex_queue.py",
+  "original_sha256_8": "0194c986",
+  "path_names_patched": true,
+  "repo_sha256_8": "7996e2dd"
+ },
+ {
+  "repo": "reranker/final_dedup.py",
+  "original": "重排器/final_dedup.py",
+  "original_sha256_8": "730b9c69",
+  "path_names_patched": false,
+  "repo_sha256_8": "730b9c69"
+ },
+ {
+  "repo": "reranker/final_full.py",
+  "original": "重排器/final_full.py",
+  "original_sha256_8": "e11658b4",
+  "path_names_patched": false,
+  "repo_sha256_8": "e11658b4"
+ },
+ {
+  "repo": "reranker/fine_curves.py",
+  "original": "重排器/fine_curves.py",
+  "original_sha256_8": "20d34836",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "97777a34"
+ },
+ {
+  "repo": "reranker/fullpool.py",
+  "original": "重排器/fullpool.py",
+  "original_sha256_8": "606a19de",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "3bd15dfb"
+ },
+ {
+  "repo": "reranker/gmem.py",
+  "original": "重排器/gmem.py",
+  "original_sha256_8": "58d3ce43",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "99dcb62e"
+ },
+ {
+  "repo": "reranker/gmemb.py",
+  "original": "重排器/gmemb.py",
+  "original_sha256_8": "f562757c",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "bedcafc0"
+ },
+ {
+  "repo": "reranker/green_train.py",
+  "original": "重排器/green_train.py",
+  "original_sha256_8": "e21cc954",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "1b4153e6"
+ },
+ {
+  "repo": "reranker/kfit_queue.py",
+  "original": "重排器/kfit_queue.py",
+  "original_sha256_8": "57a7a2cc",
+  "path_names_patched": true,
+  "repo_sha256_8": "fb6ff0c3"
+ },
+ {
+  "repo": "reranker/mmerge.py",
+  "original": "重排器/mmerge.py",
+  "original_sha256_8": "6b0728c8",
+  "path_names_patched": false,
+  "repo_sha256_8": "6b0728c8"
+ },
+ {
+  "repo": "reranker/pool3.py",
+  "original": "重排器/pool3.py",
+  "original_sha256_8": "1e799fcd",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "6ac2f0fb"
+ },
+ {
+  "repo": "reranker/pool6_check.py",
+  "original": "重排器/pool6_check.py",
+  "original_sha256_8": "641db8db",
+  "path_names_patched": false,
+  "repo_sha256_8": "641db8db"
+ },
+ {
+  "repo": "reranker/route1.py",
+  "original": "重排器/route1.py",
+  "original_sha256_8": "a624123f",
+  "path_names_patched": true,
+  "repo_sha256_8": "ccff26fd"
+ },
+ {
+  "repo": "reranker/route1_export.py",
+  "original": "重排器/route1_export.py",
+  "original_sha256_8": "d27a1975",
+  "path_names_patched": false,
+  "repo_sha256_8": "d27a1975"
+ },
+ {
+  "repo": "reranker/route1_rr_report.py",
+  "original": "重排器/route1_rr_report.py",
+  "original_sha256_8": "93957886",
+  "path_names_patched": false,
+  "repo_sha256_8": "93957886"
+ },
+ {
+  "repo": "reranker/run_locked.py",
+  "original": "重排器/run_locked.py",
+  "original_sha256_8": "4725b8b9",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "4d5fa18d"
+ },
+ {
+  "repo": "reranker/sem2_check.py",
+  "original": "重排器/sem2_check.py",
+  "original_sha256_8": "04a7091b",
+  "path_names_patched": false,
+  "repo_sha256_8": "04a7091b"
+ },
+ {
+  "repo": "reranker/slim_mem.py",
+  "original": "重排器/slim_mem.py",
+  "original_sha256_8": "5cf95b41",
+  "path_names_patched": false,
+  "repo_sha256_8": "5cf95b41"
+ },
+ {
+  "repo": "reranker/swap.py",
+  "original": "重排器/swap.py",
+  "original_sha256_8": "4c75a49d",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "f3fad32d"
+ },
+ {
+  "repo": "reranker/train.py",
+  "original": "重排器/train.py",
+  "original_sha256_8": "c87c9113",
+  "path_names_patched": false,
+  "repo_sha256_8": "8e127617"
+ },
+ {
+  "repo": "reranker/train_xm.py",
+  "original": "重排器/train_xm.py",
+  "original_sha256_8": "b5eaa0d3",
+  "path_names_patched": false,
+  "repo_sha256_8": "b5eaa0d3"
+ },
+ {
+  "repo": "reranker/variants.py",
+  "original": "重排器/variants.py",
+  "original_sha256_8": "6f9ef320",
+  "path_names_patched": false,
+  "repo_sha256_8": "f11004cd"
+ },
+ {
+  "repo": "reranker/xfit_queue.py",
+  "original": "重排器/xfit_queue.py",
+  "original_sha256_8": "3770e4ca",
+  "path_names_patched": true,
+  "repo_patch": true,
+  "repo_sha256_8": "eefc755c"
+ },
+ {
+  "repo": "reranker/xin.py",
+  "original": "重排器/xin.py",
+  "original_sha256_8": "c473df24",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "4ae9b150"
+ },
+ {
+  "repo": "reranker/xmem.py",
+  "original": "重排器/xmem.py",
+  "original_sha256_8": "f794164b",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "8e427c39"
+ },
+ {
+  "repo": "tools/verify_data.py",
+  "original": null,
+  "original_sha256_8": null,
+  "path_names_patched": false,
+  "repo_patch": false,
+  "repo_only": true,
+  "repo_sha256_8": "f91be405"
+ }
+]

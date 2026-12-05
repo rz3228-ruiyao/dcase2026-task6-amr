@@ -1,0 +1,143 @@
+# DCASE 2026 Task 6 — Audio Moment Retrieval: multi-detector candidates + a learned re-ranker
+
+CS-GY 6933 Machine Listening, final project. Team: Xiaoyi Xu, Ruiyao Zhang, Haosen Sun, Haoyu Chen.
+
+Given a long recording (1–5 min) and a text query, the system returns up to ten time intervals ranked by relevance.
+The official metric is R1@0.7: the share of queries whose top interval has IoU ≥ 0.7 with a reference interval.
+
+We start from **KAIST System 3** (frozen released weights; M2D-CLAP features, text-to-audio cross-attention, BiMamba
+encoder, DETR slots with cascade refinement, plus saliency proposals) and change two things:
+
+1. **Input side — several detectors.** Besides KAIST's own candidates (10 refined DETR slots = "orange",
+   about 4 saliency proposals = "green"), the candidate pool gets 10 intervals each from two BiMamba detectors we
+   trained with the KAIST recipe on different audio windows: an *overlapping-window* detector (1 s windows,
+   0.5 s hop) and a *2-second-window* detector (2 s windows, 1 s hop). The re-ranker also reads the encoder memory of
+   two detector families (KAIST-recipe fold models and overlapping-window fold models).
+2. **Re-ranker.** A small learned model scores every candidate of the pool (about 34 per query) from the audio around
+   it, the text, and a few per-candidate numbers, and replaces KAIST's own ordering.
+
+The proposal's second idea — 160 ms fine-grained audio tokens for sharper boundaries — was implemented in several
+ways and did not help; it is documented separately in [docs/RESULTS.md](docs/RESULTS.md#160-ms-fine-features).
+
+Results, ablations and the exact experimental protocol: [docs/RESULTS.md](docs/RESULTS.md) and
+[docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+
+## Pipeline
+
+```
+                     ┌─ KAIST System 3 (frozen) ──── 10 orange (refined DETR slots) + ~4 green (saliency) ─┐
+ audio ─ M2D-CLAP ───┼─ overlapping-window BiMamba detector (1 s / 0.5 s hop) ─── 10 candidates ──────────┼─ pool (~34)
+ text  ─ M2D-CLAP ───┘─ 2-second-window BiMamba detector (2 s / 1 s hop) ─────── 10 candidates ──────────┘     │
+                                                                                                                 ▼
+   for every candidate:  4 segments (inside / left edge / right edge / outside) read from two cross-fitted
+                         encoder memories (KAIST-recipe folds, overlapping-window folds) = 8 × 256-d vectors,
+                         + text tokens (cross-attention), + 5 box/score numbers + 6 CLAP/novelty numbers
+                                                                                                                 ▼
+   re-ranker: per-segment projection → text cross-attention → candidate MLP (+ source embedding)
+              → self-attention across candidates → one score per candidate (trained to regress IoU)
+                                                                                                                 ▼
+   exact de-duplication of identical intervals → top-10 output
+```
+
+## Repository layout
+
+| Folder | What it contains |
+|---|---|
+| `reranker/` | Candidate pools, cross-fitted memories, the re-ranker, ablations, evaluation. Start at `bm_queue.py`. |
+| `detector/` | Training and export of our BiMamba detectors with the KAIST recipe (`train_v.py`, `cache_v.py`, `xfit_cache.py`). |
+| `kaist_recipe/`, `runner/` | Training loop, data handling and fusion code shared by the detectors (our re-implementation of the KAIST recipe). |
+| `features/` | M2D-CLAP feature extraction from the CASTELLA waveforms (1 s, overlapping and 2 s windows). |
+| `fine_160ms/` | The 160 ms fine-feature experiments (fine-token extraction, refinement head with fine tokens, probes). |
+| `evaluation/` | Metrics and the local refinement head used by the 2 Hz / 1 Hz refinement comparison. |
+| `upstream/kaist/` | KAIST System 3 source (MIT licence, see `upstream/kaist/LICENSE`); weights and data are not included. |
+| `docs/` | Results, experimental design, and `file_map.json` (every file here → its path and SHA-256 in our working tree). |
+
+Main files of the final system:
+
+| Step | Script |
+|---|---|
+| KAIST candidates, saliency proposals on the training split | `reranker/build.py`, `reranker/green_train.py`, `reranker/pool3.py` |
+| Our detectors' candidates in the pool | `reranker/bm_pool.py` (uses `reranker/swap.py`) |
+| 6 per-candidate CLAP / novelty numbers | `reranker/xin.py sem` |
+| Cross-fitted memories (4 folds per family) | `reranker/gmemb.py`, `reranker/gmem.py`, `reranker/mmerge.py`; folds from `reranker/xfit_queue.py` |
+| Re-ranker training | `reranker/train.py` (model, loss), `reranker/train_xm.py` (validation averaged over the 4 fold memories) |
+| Exact de-duplication | `reranker/final_dedup.py` |
+| Ablations and their analysis | `reranker/bm_ablate.py`, `reranker/bm_queue.py`, `reranker/bm_check.py` |
+
+## Data release v1 (for continuing experiments)
+
+Everything the final system and every ablation read, except the raw audio: our M2D-CLAP features, KAIST System 3's
+exported candidates and encoder memories, labels, our detectors' weights and candidates, the cross-fitted memories
+(lossless, only the 1 Hz frames the re-ranker reads) and the ready-made final re-ranker inputs. About 13 GB in three
+tar files on Google Drive: **[Google Drive folder](https://drive.google.com/drive/folders/1cF2ZDAp6ArfCJ3QESHF9bzsfi5DxPvmT?usp=drive_link)**.
+
+| Archive | Contents |
+|---|---|
+| `task6_data_v1_features.tar` | `assets/`: M2D-CLAP features (`audio_1hz`, `audio_2hz_odd`, `audio_2s_1hz`, text) and the NTHU M2D audio frames used by the `m2d` / `both` arms |
+| `task6_data_v1_memories.tar` | `runs/rerank_v2/xfit/mem/`: detector encoder memories per query (fold and full models, train / val / test) |
+| `task6_data_v1_rest.tar` | `manifests/` (labels, KAIST config, feature checksum receipts) and `runs/` (KAIST exports, detector weights and candidates, folds, final re-ranker inputs) |
+
+Raw audio is not included (CASTELLA and Clotho-Moment are about 45 GB); get it from the official dataset pages if
+you need to re-extract features. The data release is enough for everything below.
+
+Set-up (Windows, PowerShell; other systems: same steps with your shell's syntax):
+
+```powershell
+# 1. extract the three archives into one folder, e.g. D:\task6_data_v1
+tar -xf task6_data_v1_features.tar -C D:\task6_data_v1
+tar -xf task6_data_v1_memories.tar -C D:\task6_data_v1
+tar -xf task6_data_v1_rest.tar -C D:\task6_data_v1
+# 2. check every file (21,327 files; expected: "21327 OK, 0 missing, 0 different")
+python tools/verify_data.py verify D:\task6_data_v1
+# 3. point the code at it (every script reads DCASE_ROOT)
+$env:DCASE_ROOT = "D:/task6_data_v1"
+```
+
+The SHA-256 of each archive is in `docs/data_v1_archives.sha256`.
+
+Environments: `envs/MLenv.yml` (re-ranker, analysis; Python 3.11, PyTorch 2.11 + CUDA 12.8) and `envs/dl_mid.yml`
+(detectors; Python 3.10, PyTorch 2.5.1 + CUDA 12.1, `triton-windows` for the BiMamba scan kernels):
+`conda env create -f envs/MLenv.yml`.
+
+**Reproduction check (about 1 minute on one GPU).** From `reranker/`, with `MLenv`:
+
+```powershell
+python -B -X utf8 train_xm.py --versions pool3Msemkrmxm --name RRM_s2023 --seed 2023 --inputs pool3Msemkrmxm --pointwise --epochs 20
+```
+
+Expected in `runs/rerank_v2/runs/RRM_s2023/summary.json`: best epoch 3, validation first hits 175 (of 341),
+top-10 250, mAP 37.84. On our machine a run from the release was bit-identical to the original
+(`val_scores.json` SHA-256 starts `b38bb666cbabff20`, `best.pth` `f7670771f8edb02d`); on other GPUs expect the same
+numbers up to small floating-point differences.
+
+What was checked before release (all from the release folder alone, with every read outside it logged; none occurred):
+- `bm_pool.py` → `xin.py sem` → `gmemb.py` (both families) → `mmerge.py` rebuild the final inputs bit for bit
+  (41 files, train / val / test);
+- `bm_ablate.py` and `bm_hp.py` rebuild every ablation and hyper-parameter input bit for bit (86 files);
+- `detector/xfit_cache.py RM2023` reproduces the overlapping-window detector's candidates for train / val / test exactly;
+- one epoch of detector training (`detector/train_v.py --exp G2R ...`, command in `reranker/ex_queue.py`) runs and
+  matches the original epoch 1 (same hits; training loss equal to 8 significant digits).
+
+## Running it
+
+The code was run on Windows with two conda environments: `dl_mid` (detector training, CUDA, Triton
+kernels) and `MLenv` (re-ranker, analysis). All paths are under one data root, taken from the environment variable
+`DCASE_ROOT` (default `D:/DCASE2026_Task6`, our working tree); absolute paths stored in run configs are mapped onto it.
+The queue scripts start sub-jobs with the interpreters in `TASK6_ML_PYTHON` (MLenv) and `TASK6_DL_PYTHON` (dl_mid);
+both default to the Python running the queue.
+
+1. Features: `features/prepare.py` fetches and verifies M2D-CLAP; stage 1 of `detector/full_queue.py`
+   (`features/bulk_audio.py`) encodes every CASTELLA waveform on three grids — 1 s windows (`audio_1hz`), 1 s windows
+   shifted by 0.5 s (`audio_2hz_odd`, which with `audio_1hz` gives the overlapping 0.5 s hop) and 2 s windows
+   (`audio_2s_1hz`), all centred at 0.5 + k s. `detector/build_overlay.py` / `extract_testtime.py` are only for the
+   complete 1,347-query development-test run.
+2. Detectors (BiMamba, seed 2023, 200 epochs, parent = our KAIST-recipe Clotho-Moment pre-training):
+   `detector/train_v.py --exp G2R --audio-dir .../audio_1hz --triton ...` (overlapping window) and
+   `--exp G1 --audio-dir .../audio_2s_1hz` (2 s window); fold models use `--train-qids xfit/folds/train_f{k}.txt`.
+   The full commands are in `reranker/ex_queue.py` (`mdetector`) and `reranker/kfit_queue.py`.
+3. Final system and every ablation (12 re-ranker seeds each): `python -B -X utf8 reranker/bm_queue.py`
+   (resumable; `--prep` builds caches and pools only), then `reranker/bm_check.py` writes `analysis/bm.json`.
+   Hyper-parameter arms: `reranker/bm2_queue.py` → `analysis/bm2.json`. With the data release the detector caches
+   and the final inputs already exist and are skipped; the ablation inputs are rebuilt.
+
+Each re-ranker run takes about 45 s on one GPU; the whole ablation set (14 systems × 12 seeds) about 2–3 hours.
