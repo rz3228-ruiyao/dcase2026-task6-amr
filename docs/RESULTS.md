@@ -5,6 +5,11 @@ recording-bootstrap intervals of the paired difference. See EXPERIMENTS.md for t
 
 ## Final system
 
+The final system is **RRM without the 2-second-window detector** (`RRM_noW`): pool = KAIST orange + green + the
+overlapping-window detector; everything else as RRM (both fold memories, the same re-ranker). It replaced RRM after the
+detector-window study below, by the rule fixed before that study. RRM (with the 2-second-window detector as well) is
+kept in the tables as the previous final system; the two ablation blocks and the hyper-parameter arms were run on RRM.
+
 Validation, 341 queries. "First" = queries whose top-ranked interval has IoU ≥ 0.7 with a reference (R1@0.7 × 341);
 "R1@0.5" likewise at IoU ≥ 0.5; "top-10" = queries with any of the ten outputs at IoU ≥ 0.7; mAP = official
 `mAP@[0.5:0.95]`. Source: `analysis/bm.json` (SHA-256 prefix `da7f4a55`, written by `reranker/bm_check.py`).
@@ -13,32 +18,44 @@ Validation, 341 queries. "First" = queries whose top-ranked interval has IoU ≥
 |---|---:|---:|---:|---:|---:|
 | KAIST System 3, released rule K (orange only) | 115 | 33.7 | 173 | 205 | 29.03 |
 | KAIST System 3, released rule G (orange + green, authors' fusion) | 118 | 34.6 | 180 | 231 | 31.42 |
-| Our 4-detector pool ranked by the detectors' own scores (no re-ranker) | 137 | 40.2 | 193 | 246 | 35.01 |
-| **Final system RRM** (mean of 12 seeds) | **177.0** | **51.9** | 218.6 | 251.6 | 39.85 |
+| RRM's 4-detector pool ranked by the detectors' own scores (no re-ranker) | 137 | 40.2 | 193 | 246 | 35.01 |
+| RRM, previous final system (mean of 12 seeds) | 177.0 | 51.9 | 218.6 | 251.6 | 39.85 |
+| **Final system `RRM_noW`** (mean of 12 seeds) | **178.83** | **52.4** | 221.0 | 251.8 | 40.40 |
 
-- Per seed (2023, 42, 17, 7, 99, 123, 11, 13, 19, 29, 31, 37): 175, 180, 177, 178, 177, 176, 177, 176, 179, 175, 177, 177.
-  Best epochs: 3, 19, 5, 6, 6, 7, 12, 3, 5, 4, 9, 3.
-- Pool coverage: 272 of 341 queries have at least one candidate with IoU ≥ 0.7 (upper bound for "first");
-  34.4 candidates per query on average.
-- Without the exact de-duplication of the output: first 177.0, top-10 247.7, mAP 38.00.
+- `RRM_noW` per seed (2023, 42, 17, 7, 99, 123, 11, 13, 19, 29, 31, 37): 180, 175, 179, 183, 182, 176, 178, 177, 179, 176, 182, 179.
+  Best epochs: 4, 2, 5, 5, 6, 8, 3, 4, 5, 2, 6, 7. Pool coverage 267 of 341; 24.4 candidates per query.
+- RRM per seed: 175, 180, 177, 178, 177, 176, 177, 176, 179, 175, 177, 177; best epochs 3, 19, 5, 6, 6, 7, 12, 3, 5, 4, 9, 3.
+  Pool coverage 272 of 341 (upper bound for "first"); 34.4 candidates per query. Without the exact de-duplication of the
+  output: first 177.0, top-10 247.7, mAP 38.00.
+- `RRM_noW` − RRM: +1.83 [−3.7, +7.2], 9 seeds up / 1 down: not distinguishable by the rule (see the window study).
 
-### Test set (development-test split, 1,347 queries; evaluated once, configuration fixed on validation)
+### Test set (development-test split, 1,347 queries)
 
-Source: `final/bm_final_report.json` (SHA-256 prefix `26120ac1`, written by `reranker/bm_final.py`, code prefix `a00d7512`).
-The three test models (`FINAL_RRM_s{2023,42,17}`, `train_xm.py --final`) reproduce the validation runs' best epoch and
-validation first hits (checked by the script). 14 of the 1,347 queries have no audio for our features; for those the
-output of a re-ranker trained on the KAIST candidates only (same seed) is used. Nothing was selected on test.
+Each configuration was fixed on validation before its test run; nothing was selected on test. RRM was scored first
+(source `final/bm_final_report.json`, SHA-256 prefix `26120ac1`, `reranker/bm_final.py`, code prefix `a00d7512`); after the
+window study replaced it, `RRM_noW` was scored once (source `final/now_final_report.json`, SHA-256 prefix `347f772f`,
+`reranker/final_now.py`, code prefix `deff7d09`). The test models (`FINAL_RRM_s{2023,42,17}`, `FINAL_RRMnoW_s{2023,42,17}`,
+`train_xm.py --final`) reproduce their validation runs' best epoch and validation first hits (checked by the scripts;
+`final_now.py` also re-scores RRM and asserts the earlier numbers). 14 of the 1,347 queries have no audio for our features;
+for those the output of a re-ranker trained on the KAIST candidates only (same seed) is used.
 
 | System | First (of 1,347) | R1@0.7 (%) | Top-10 | mAP |
 |---|---:|---:|---:|---:|
 | KAIST System 3, released rule G (orange + green, authors' fusion) | 445 | 33.0 | 820 | 28.88 |
 | Re-ranker on the KAIST candidates only (mean of 3 seeds) | 524.3 | 38.9 | 837.0 | 30.74 |
-| **Final system RRM** (mean of 3 seeds) | **585.0** | **43.4** | 935.7 | 33.83 |
+| RRM, previous final system (mean of 3 seeds) | 585.0 | 43.4 | 935.7 | 33.83 |
+| **Final system `RRM_noW`** (mean of 3 seeds) | **575.0** | **42.7** | 932.7 | 33.99 |
 
-- Per seed (2023, 42, 17): first 585, 584, 586; mAP 34.00, 33.48, 34.02; top-10 936, 933, 938.
-- Pool coverage on test: 1,023 of 1,347 queries have a candidate with IoU ≥ 0.7.
-- Secondary count (older protocol: RRM only on the 1,185 queries of the first frozen test cache, the KAIST-only
-  re-ranker on the other 162): first 573.3, R1@0.7 42.6%, top-10 915.0, mAP 33.15.
+- `RRM_noW` per seed (2023, 42, 17): first 581, 565, 579; mAP 34.28, 33.53, 34.16; top-10 930, 934, 934.
+  Pool coverage on test: 968 of 1,347 queries have a candidate with IoU ≥ 0.7.
+- RRM per seed: first 585, 584, 586; mAP 34.00, 33.48, 34.02; top-10 936, 933, 938. Pool coverage 1,023 of 1,347.
+- `RRM_noW` − RRM on test (descriptive only): first −10.0 [−24.3, +5.0] (per seed −4, −19, −7); mAP +0.16; top-10 −3.0.
+- Secondary count (older protocol: the system only on the 1,185 queries of the first frozen test cache, the KAIST-only
+  re-ranker on the other 162): `RRM_noW` first 566.7, mAP 33.40; RRM first 573.3, R1@0.7 42.6%, top-10 915.0, mAP 33.15;
+  difference −6.7 [−20.0, +7.0].
+- The development-test split was scored seven times over the project (earlier systems included), always for a
+  configuration fixed beforehand; `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
+  optimistic.
 
 ## Block 1 — several detectors on the input side
 
@@ -55,6 +72,67 @@ Coverage = queries with a candidate at IoU ≥ 0.7.
 | `noW` | 2-second-window detector | 267 | 24.4 | 178.83 | +1.83 [−3.7, +7.2] | 1 / 9 | +2.0 / +1.67 | 251.8 | 40.40 | not measurable |
 | `noRW` | both of our detectors | 237 | 14.4 | 167.58 | −9.42 [−19.7, +0.5] | 12 / 0 | −8.5 / −10.33 | 235.3 | 38.42 | removing them hurts |
 | `kmem` | overlapping-window memory (keep KAIST-recipe memory only) | 272 | 34.4 | 174.25 | −2.75 [−6.9, +1.2] | 9 / 1 | −3.0 / −2.5 | 252.2 | 39.89 | not measurable (below 3) |
+
+## Detector-window study
+
+Which audio windows should our own detectors use? Block 1 showed the overlapping-window detector matters and the
+2-second one is not measurable, but RRM's two windows had never been chosen against alternatives. Six BiMamba detectors,
+all trained with the same command (KAIST recipe, seed 2023, 200 epochs, same parent, same training list), differ only in
+the M2D-CLAP window and hop:
+
+| Letter | Window / hop | Detector | Features |
+|---|---|---|---|
+| K | 1 s / 1 s | K2023 (KAIST-recipe detector) | `audio_1hz` |
+| R | 1 s / 0.5 s (overlapping) | RM2023, in RRM | `audio_1hz` + `audio_2hz_odd` |
+| W | 2 s / 1 s | WM2023, in RRM | `audio_2s_1hz` |
+| H | 0.5 s / 0.5 s | HM2023, new | new grid (`features/win_extract.py`) |
+| V | 2 s / 0.5 s | VM2023, new | new odd grid + `audio_2s_1hz` |
+| F | 4 s / 1 s | FM2023, new | new grid |
+
+The new grids use the same frozen M2D-CLAP and trimming; the extractor first re-encoded the existing 1 s odd and 2 s
+grids for 12 recordings (max abs difference 6.7e-6). Each detector adds its top 10 candidates; KAIST orange + green
+are always in the pool and the memory is fixed to RRM's (KAIST-recipe folds + overlapping-window folds). Each arm is
+the re-ranker with 12 seeds, validation only. Search (fixed before the runs): start from the KAIST pool; at each step
+add each remaining detector separately and keep the best addition that passes the decision rule (≥ +3 first hits and
+≥ 8/12 seeds up); stop when none passes; then try removing each member. Source: `analysis/win.json` (SHA-256 prefix
+`dca97903`, `reranker/win_queue.py`).
+
+Each detector's own first candidate on validation (no re-ranker; R1@0.7 hits of 341, and queries where any of its 10
+candidates reaches IoU ≥ 0.7): R 137 / 221, V 138 / 219, F 131 / 202, K 130 / 190, H 129 / 201, W 124 / 200.
+
+Step 1 — added to the KAIST pool (first 167.58, coverage 237):
+
+| Added | First | Δ first [95% CI] | Seeds ↑ / ↓ | Coverage | Passes |
+|---|---:|---|---:|---:|---|
+| **R** | **178.83** | +11.25 [+2.8, +20.6] | 12 / 0 | 267 | yes (chosen) |
+| H | 177.5 | +9.92 [+2.0, +18.2] | 12 / 0 | 261 | yes |
+| V | 176.42 | +8.83 [+0.2, +17.9] | 12 / 0 | 270 | yes |
+| K | 176.0 | +8.42 [+1.9, +15.3] | 12 / 0 | 257 | yes |
+| F | 175.33 | +7.75 [+0.2, +15.5] | 12 / 0 | 265 | yes |
+| W | 168.25 | +0.67 [−8.0, +9.1] | 7 / 4 | 258 | no |
+
+Step 2 — added to KAIST + R (first 178.83):
+
+| Added | First | Δ first [95% CI] | Seeds ↑ / ↓ | Coverage | Passes |
+|---|---:|---|---:|---:|---|
+| H | 180.75 | +1.92 [−2.6, +6.7] | 8 / 2 | 275 | no |
+| K | 180.5 | +1.67 [−2.0, +5.8] | 8 / 3 | 272 | no |
+| V | 180.5 | +1.67 [−4.1, +7.4] | 8 / 4 | 276 | no |
+| F | 179.5 | +0.67 [−4.2, +5.4] | 7 / 4 | 274 | no |
+| W (= RRM) | 177.0 | −1.83 [−7.2, +3.7] | 1 / 9 | 272 | no |
+
+Removal check: removing R from KAIST + R gives −11.25 [−20.6, −2.8], 0 / 12 up, so R stays. Selected set: {R}.
+Compared with RRM it is +1.83 [−3.7, +7.2] (9 up / 1 down): not distinguishable, with one detector fewer, so by the
+rule fixed beforehand the final system became KAIST + R (`RRM_noW`). No new window entered, so the optional step with
+fold memories of a new window was not run.
+
+Notes (facts only):
+- Every single window helps the KAIST pool except W; once R is in, no second window adds a measurable gain.
+- The step-wise search picks the best of several arms on the same 341 queries, so the selected arm's validation
+  number is optimistic; the test run of `RRM_noW` is above.
+- The arms run four at a time on one GPU (`reranker/par_run.py`); four seeds of RRM run that way gave byte-identical
+  validation scores to the serial runs, and four serial re-runs after the study (`RRM_noW` and `WIN_RH`, seeds 2023
+  and 42) matched as well. Crashed runs (native crashes of the machine) were moved aside and re-run from scratch.
 
 ## Block 2 — the re-ranker
 

@@ -656,5 +656,48 @@
   "repo_patch": false,
   "repo_only": true,
   "repo_sha256_8": "f91be405"
+ },
+ {
+  "repo": "features/win_extract.py",
+  "original": "features/win_extract.py",
+  "original_sha256_8": "fed48707",
+  "path_names_patched": false,
+  "repo_sha256_8": "fed48707"
+ },
+ {
+  "repo": "reranker/win_pool.py",
+  "original": "重排器/win_pool.py",
+  "original_sha256_8": "66cb909c",
+  "path_names_patched": false,
+  "repo_sha256_8": "66cb909c"
+ },
+ {
+  "repo": "reranker/win_queue.py",
+  "original": "重排器/win_queue.py",
+  "original_sha256_8": "932d46ff",
+  "path_names_patched": true,
+  "repo_sha256_8": "e45b1746"
+ },
+ {
+  "repo": "reranker/par_run.py",
+  "original": "重排器/par_run.py",
+  "original_sha256_8": "84fa745f",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "f6b2c41b"
+ },
+ {
+  "repo": "reranker/final_now.py",
+  "original": "重排器/final_now.py",
+  "original_sha256_8": "deff7d09",
+  "path_names_patched": false,
+  "repo_sha256_8": "deff7d09"
+ },
+ {
+  "repo": "reranker/final_now_queue.py",
+  "original": "重排器/final_now_queue.py",
+  "original_sha256_8": "ce001b1c",
+  "path_names_patched": false,
+  "repo_sha256_8": "ce001b1c"
  }
 ]

@@ -27,10 +27,12 @@ Reference intervals are in whole seconds; a query may have several reference int
 
 - **KAIST System 3, released rule**: the released checkpoint's ten refined slots plus its saliency proposals, ordered by
   the authors' scores (K = orange only, G = orange + green, the authors' fusion).
-- **Final system (RRM)**: pool = KAIST orange + green + overlapping-window detector + 2-second-window detector
+- **RRM (previous final system)**: pool = KAIST orange + green + overlapping-window detector + 2-second-window detector
   (all detectors BiMamba); the re-ranker reads the KAIST-recipe fold memory and the overlapping-window fold memory
   (4 segments each), the text, 5 box / score numbers and 6 CLAP / novelty numbers; pointwise IoU regression;
   exact de-duplication of the output.
+- **Final system (`RRM_noW`)**: RRM without the 2-second-window detector's candidates (pool = KAIST orange + green +
+  overlapping-window detector); everything else identical. Chosen by the detector-window study below.
 
 ## Protocol
 
@@ -48,7 +50,8 @@ Reference intervals are in whole seconds; a query may have several reference int
 
 ## Questions and arms
 
-Every ablation arm is the final system with exactly one thing removed or replaced.
+Every ablation arm of the two blocks is RRM with exactly one thing removed or replaced (the blocks were run before the
+window study changed the final system).
 
 ### Block 1 — several detectors on the input side
 
@@ -60,6 +63,21 @@ Every ablation arm is the final system with exactly one thing removed or replace
 | `noG` | drop KAIST's saliency proposals | the value of the saliency path |
 | `noO` | drop KAIST's refined slots | the value of the DETR path |
 | `kmem` | read only the KAIST-recipe fold memory (4 segments instead of 8) | does a second detector's memory help the re-ranker? |
+
+### Detector-window study (after the two blocks)
+
+Question: which audio windows should our detectors use, and are RRM's two (1 s overlapping and 2 s) needed?
+
+- Candidates: six BiMamba detectors trained with one command, differing only in the M2D-CLAP window / hop —
+  K 1 s / 1 s, R 1 s / 0.5 s, W 2 s / 1 s (the three existing ones), H 0.5 s / 0.5 s, V 2 s / 0.5 s, F 4 s / 1 s (new).
+- Fixed in every arm: KAIST orange + green in the pool; RRM's two fold memories; the re-ranker; 12 seeds; validation only.
+- One superset pool holds all six detectors' candidates; an arm keeps KAIST + a subset (checked: the subset {R, W} equals
+  RRM's input file for file).
+- Forward selection from the KAIST pool: each step adds every remaining detector in a separate arm and keeps the best one
+  that passes the decision rule; it stops when none passes. Then each member is removed in turn; a member whose removal
+  does not hurt by the rule would be dropped.
+- Switch rule: the selected set replaces RRM if it beats RRM by the rule, or if it is not distinguishable from RRM and
+  uses fewer detectors. Only a switch leads to a test run. All arms are reported; the search is noted as optimistic.
 
 ### Block 2 — the re-ranker
 
