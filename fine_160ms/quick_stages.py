@@ -44,19 +44,8 @@ def a4_summary():
     quick_queue.summarize("A4", RUN / "A4")
 
 
-def local_arm(arm, fine_dir=None):
-    if load(RUN / arm / "progress.json").get("completed_epochs") == 200:
-        return
-    gpu(arm, PY, "-B", "-X", "utf8", HERE / "b4_local.py", arm, *([fine_dir] if fine_dir else []))
-
-
-def local_summary(arm):
-    import quick_queue
-    quick_queue.summarize(arm, RUN / arm)
-
-
 def fine_tokens():
-    # D2 decision (user, 2026-11-22): only B4; B1/B2/B3 cut. Method: each 1 s window alone, frequency-mean columns.
+    # D2 decision (2026-11-22). Method: each 1 s window alone, frequency-mean columns.
     if not (RUN / "features/fine_win_mean_manifest.json").is_file():
         gpu("Extract_fine_win_mean", CLAPENV, "-B", "-X", "utf8", HERE / "extract_fine.py", "win", "mean")
 
@@ -86,18 +75,9 @@ def stages():
         ("Extract_2s_2hz_odd", wide_odd),
         ("A4", a4),
         ("A4_summary", a4_summary),
-        ("B4c", lambda: local_arm("B4c")),
-        ("B4c_summary", lambda: local_summary("B4c")),
         ("Extract_fine_win_mean", fine_tokens),
-        ("B4", lambda: local_arm("B4", str(RUN / "features/fine_win_mean"))),
-        ("B4_summary", lambda: local_summary("B4")),
         *[("D3_extract_" + e, (lambda e=e: d3_extract(e))) for e in ("msclap", "laion", "beats", "eat", "passt", "wavlm")],
         ("D3_probe", d3_probe),
-        # User-approved "推进第一条": candidate-box jitter for the local refinement head (calibrated in b5/calibration.json).
-        ("B5c", lambda: local_arm("B5c")),
-        ("B5c_summary", lambda: local_summary("B5c")),
-        ("B5", lambda: local_arm("B5", str(RUN / "features/fine_win_mean"))),
-        ("B5_summary", lambda: local_summary("B5")),
         # D3 decision: C2 with MS-CLAP and with PaSST (zero-init projection added to the M2D audio input).
         *[stage for enc in ("msclap", "passt") for stage in c2_stages(enc)],
     ]

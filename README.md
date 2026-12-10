@@ -47,8 +47,8 @@ Results, ablations and the exact experimental protocol: [docs/RESULTS.md](docs/R
 | `detector/` | Training and export of our BiMamba detectors with the KAIST recipe (`train_v.py`, `cache_v.py`, `xfit_cache.py`). |
 | `kaist_recipe/`, `runner/` | Training loop, data handling and fusion code shared by the detectors (our re-implementation of the KAIST recipe). |
 | `features/` | M2D-CLAP feature extraction from the CASTELLA waveforms (1 s, overlapping and 2 s windows). |
-| `fine_160ms/` | The 160 ms fine-feature experiments (fine-token extraction, refinement head with fine tokens, probes). |
-| `evaluation/` | Metrics and the local refinement head used by the 2 Hz / 1 Hz refinement comparison. |
+| `fine_160ms/` | The 160 ms fine-feature experiments (fine-token extraction, gated fine-token input, probes). |
+| `evaluation/` | Metrics and validation scoring helpers. |
 | `upstream/kaist/` | KAIST System 3 source (MIT licence, see `upstream/kaist/LICENSE`); weights and data are not included. |
 | `docs/` | Results, experimental design, and `file_map.json` (every file here → its path and SHA-256 in our working tree). |
 

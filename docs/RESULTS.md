@@ -109,8 +109,6 @@ Every variant below was compared with the identical set-up at 1 s resolution; va
 
 | Where the finer resolution went | Fine | 1 s (control) | Outcome |
 |---|---:|---:|---|
-| 160 ms tokens added to the local refinement head (first hits, best epoch) | 121 | 121 | no change |
-| 2 Hz instead of 1 Hz local refinement head (first hits, best epoch) | 114 | 114 | no change (2 fixed, 2 broken) |
 | Re-ranker choosing between the top interval and its ±2 s boundary variants, with a 160 ms vs 1 s text-similarity curve at each end (3 seeds) | 158.0 | 158.7 | −0.7 queries (−0.20 points of R1@0.7, [−1.68, +1.29]); no change |
 | Gated 160 ms tokens added to the KAIST input, KAIST frozen (best epoch) | 111 | 108 (released) | the frozen detector treats the new input as noise; later epochs 9–13 lower |
 | Same, whole detector fine-tuned (mean first hits, epochs 101–200, 3 seeds) | 100.6 | 99.6 | +1.0 first hits; top-10 coverage +6.3 (188.4 vs 182.2), all 3 seeds |

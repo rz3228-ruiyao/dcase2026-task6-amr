@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from local_calibration import HERE, RUN, LABELS, COHORT, VAL_F1, seed_all, write_json, save_atomic, digest
+from q1_common import HERE, RUN, LABELS, COHORT, VAL_F1, seed_all, write_json, save_atomic, digest
 sys.path.insert(0,str(HERE.parent))
 from quality_rank import read_split, ranked, export
 

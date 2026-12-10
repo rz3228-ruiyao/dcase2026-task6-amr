@@ -11,7 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from rank_calibration import RUN, COHORT, LABELS, VAL_F1, HERE, read_split, ranked, publish
-from local_calibration import seed_all, digest, write_json, save_atomic
+from q1_common import seed_all, digest, write_json, save_atomic
 
 ARMS=("Q1sqrt","Q1Pair","Q1Regions","Q1Set","Q1RegionsPair")
 

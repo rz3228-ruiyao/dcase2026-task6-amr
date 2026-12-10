@@ -5,7 +5,7 @@ query's CLAP text embedding (row 0 of the text features), z-scored per query ove
 inside vs outside among points within +/-R s of a true boundary (R = 2 and 1).
 Four audio vectors, all computed here from the waveform:
   1s_hop1     1 s windows on the integer grid, centre k+.5          (= the stored 1 Hz features; sanity-checked)
-  col160      7 columns of 160 ms per 1 s window, frequency-mean token projected alone (= D2 win_mean, B4, Route 1)
+  col160      7 columns of 160 ms per 1 s window, frequency-mean token projected alone (= D2 win_mean, Route 1)
   1s_hop160   1 s windows sliding every 0.16 s, centre c            (new: 1 s context, finer sampling)
   05s_hop160  0.5 s windows sliding every 0.16 s                    (new)
 Data:

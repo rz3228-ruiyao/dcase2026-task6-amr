@@ -35,11 +35,8 @@ def stage(name, until):
     done=progress.get("completed_epochs",0)
     if done>=until:
         return
-    if name in ("L1C","L2R","Q1"):
-        if name=="Q1":
-            gpu(name,sys.executable,HERE/"rank_calibration.py",until)
-        else:
-            gpu(name,sys.executable,HERE/"local_calibration.py",1 if name=="L1C" else 2,until)
+    if name=="Q1":
+        gpu(name,sys.executable,HERE/"rank_calibration.py",until)
     elif name in ("OpenFLAM-pilot","OpenFLAM-features"):
         enc=TASK.parent/"direction1/cache/clapenv/Scripts/python.exe"
         extra=["--limit","2"] if name.endswith("pilot") else []

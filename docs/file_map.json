@@ -1,26 +1,10 @@
 [
  {
-  "repo": "evaluation/local_report.py",
-  "original": "evaluation/local_report.py",
-  "original_sha256_8": "b7b08959",
-  "path_names_patched": false,
-  "repo_patch": true,
-  "repo_sha256_8": "ab47d68e"
- },
- {
   "repo": "evaluation/metrics.py",
   "original": "evaluation/metrics.py",
   "original_sha256_8": "ada6d8fd",
   "path_names_patched": false,
   "repo_sha256_8": "ada6d8fd"
- },
- {
-  "repo": "evaluation/train_local.py",
-  "original": "evaluation/train_local.py",
-  "original_sha256_8": "548dd0e2",
-  "path_names_patched": false,
-  "repo_patch": true,
-  "repo_sha256_8": "70933e7c"
  },
  {
   "repo": "evaluation/val_report.py",
@@ -191,33 +175,37 @@
   "repo_sha256_8": "eff97e54"
  },
  {
-  "repo": "kaist_recipe/local_calibration.py",
-  "original": "单会话训练/local_calibration.py",
-  "original_sha256_8": "22a37743",
-  "path_names_patched": false,
-  "repo_patch": true,
-  "repo_sha256_8": "c407245a"
- },
- {
   "repo": "kaist_recipe/priority_rank.py",
   "original": "单会话训练/priority_rank.py",
   "original_sha256_8": "d036b5f9",
   "path_names_patched": false,
-  "repo_sha256_8": "d036b5f9"
+  "repo_sha256_8": "62158c68",
+  "repo_patch": true
  },
  {
   "repo": "kaist_recipe/rank_calibration.py",
   "original": "单会话训练/rank_calibration.py",
   "original_sha256_8": "c3991f45",
   "path_names_patched": false,
-  "repo_sha256_8": "c3991f45"
+  "repo_sha256_8": "8aa8cdc8",
+  "repo_patch": true
+ },
+ {
+  "repo": "kaist_recipe/q1_common.py",
+  "original": null,
+  "original_sha256_8": null,
+  "path_names_patched": false,
+  "repo_patch": false,
+  "repo_only": true,
+  "repo_sha256_8": "679489d4"
  },
  {
   "repo": "kaist_recipe/record_pair.py",
   "original": "单会话训练/record_pair.py",
   "original_sha256_8": "645d945a",
   "path_names_patched": false,
-  "repo_sha256_8": "645d945a"
+  "repo_sha256_8": "dabd22e2",
+  "repo_patch": true
  },
  {
   "repo": "kaist_recipe/remaining_stages.py",
@@ -225,7 +213,7 @@
   "original_sha256_8": "4b8e0d5e",
   "path_names_patched": false,
   "repo_patch": true,
-  "repo_sha256_8": "d8456549"
+  "repo_sha256_8": "b26641ee"
  },
  {
   "repo": "kaist_recipe/slot_capacity.py",
@@ -307,13 +295,6 @@
   "repo_sha256_8": "161edfff"
  },
  {
-  "repo": "fine_160ms/b4_local.py",
-  "original": "快速验证/b4_local.py",
-  "original_sha256_8": "f111525b",
-  "path_names_patched": false,
-  "repo_sha256_8": "23d7b618"
- },
- {
   "repo": "fine_160ms/common.py",
   "original": "快速验证/common.py",
   "original_sha256_8": "f638d015",
@@ -335,7 +316,7 @@
   "original_sha256_8": "19307a84",
   "path_names_patched": false,
   "repo_patch": true,
-  "repo_sha256_8": "d6dd881f"
+  "repo_sha256_8": "5bca9502"
  },
  {
   "repo": "fine_160ms/extract_fine.py",
@@ -365,7 +346,7 @@
   "original_sha256_8": "2890f5b0",
   "path_names_patched": false,
   "repo_patch": true,
-  "repo_sha256_8": "216c66a7"
+  "repo_sha256_8": "e63af00e"
  },
  {
   "repo": "fine_160ms/train_arm.py",

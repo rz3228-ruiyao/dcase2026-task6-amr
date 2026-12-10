@@ -31,7 +31,7 @@ def record(name,reference,window,decision):
     if tag in doc:
         return
     cost=f"{name} 已结束的 GPU 作业累计 {work_seconds(name)/60:.2f} 分钟"
-    if reference in ("D0","L1C"):
+    if reference=="D0":
         cost+=f"，对照 {reference} {work_seconds(reference)/60:.2f} 分钟"
     rlabel=f"第 {b['epoch']} 轮" if reference!="L1O" else "冻结参照"
     line=(f"{tag}\n**{name} 对 {reference}，前 {window} 轮。** 同一 1,100/338 查询，"

@@ -78,7 +78,6 @@ Every ablation arm is the final system with exactly one thing removed or replace
 ### The 160 ms fine features (proposal modification 2)
 
 Run earlier, on the KAIST detector alone (all with BiMamba); each compared with the same setup at 1 s resolution:
-fine tokens in the refinement head; a 2 Hz versus 1 Hz refinement head; an ideal "pick the boundary" set-up for the
-re-ranker; gated fine tokens added to the KAIST input (frozen and fine-tuned); the fine-tuned detector's candidates fed to
-the re-ranker (proposal's E3); and a probe of how well 160 ms, 0.5 s and 1 s M2D-CLAP vectors separate inside from outside
+an ideal "pick the boundary" set-up for the re-ranker; gated fine tokens added to the KAIST input (frozen and
+fine-tuned); the fine-tuned detector's candidates fed to the re-ranker (proposal's E3); and a probe of how well 160 ms, 0.5 s and 1 s M2D-CLAP vectors separate inside from outside
 near exact boundaries (CASTELLA and Clotho-Moment).
