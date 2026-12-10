@@ -7,7 +7,9 @@ Jobs start STAGGER seconds apart. A job is started again (at most RETRIES times)
 error: a DLL-load failure in its log (WinError 1114/1455), or a native crash exit code (access violation, fail-fast, heap
 corruption, illegal instruction). This machine (i9-13900KF) throws such crashes at random modules under load; the re-ranker
 runs are byte-reproducible per seed (analysis/win_parallel.done), so a rerun gives the same result. Before a rerun the half-made
-run folder rerank_v2/runs/<--name> is moved to rerank_v2/failed/ (never deleted). Any other failure is final.
+run folder rerank_v2/runs/<--name> is moved to rerank_v2/failed/ (never deleted). Also retried: a re-ranker job (--name)
+that failed before creating its run folder, i.e. while Python / torch was still importing; nothing was written yet (seen
+12/10: random type errors inside torch's and scipy's import machinery). Any other failure is final.
 """
 import json
 import os
@@ -24,8 +26,13 @@ DLL_FAIL = ("WinError 1114", "WinError 1455")
 NATIVE = {0xC0000005, 0xC0000409, 0xC0000374, 0xC000001D}
 
 
-def crashed(code, log):
-    return (code & 0xFFFFFFFF) in NATIVE or dll_failure(log)
+def died_before_start(j):
+    cmd = j["cmd"]
+    return "--name" in cmd and not (RUN / "runs" / cmd[cmd.index("--name") + 1]).exists()
+
+
+def crashed(code, log, j=None):
+    return (code & 0xFFFFFFFF) in NATIVE or dll_failure(log) or (j is not None and died_before_start(j))
 
 
 def park(j):
@@ -67,7 +74,7 @@ def main():
             code = p.wait()
             f.close()
             print(j["name"], "exit", code, "log", log, flush=True)
-            if code == 0 or tries >= RETRIES or not crashed(code, log):
+            if code == 0 or tries >= RETRIES or not crashed(code, log, j):
                 break
             tries += 1
             print(j["name"], f"crash (exit {code & 0xFFFFFFFF:#x}), retry {tries}/{RETRIES} in {BACKOFF}s", flush=True)

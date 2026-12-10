@@ -79,6 +79,22 @@ Question: which audio windows should our detectors use, and are RRM's two (1 s o
 - Switch rule: the selected set replaces RRM if it beats RRM by the rule, or if it is not distinguishable from RRM and
   uses fewer detectors. Only a switch leads to a test run. All arms are reported; the search is noted as optimistic.
 
+### Checks on the final system (after the window study)
+
+Fixed before the runs; every arm starts from `RRM_noW`'s input; 12 seeds; validation only; same decision rule.
+
+- Ablations repeated on `RRM_noW`: the arms of the two blocks (`noR`, `noO`, `noG`, `kmem`, `list`, `notext`, `noset`,
+  `nop`, `nosem`, `inside`, `noxf`) and three new ones: `rmem` (overlapping-window fold memory only), `nosrc` (candidate
+  source label set to zero), `notextsem` (no text cross-attention and no 6 numbers). Parts the proposal designed stay
+  unless removing them is better by the rule; the analysis is reported either way.
+- Epoch selection: per-epoch hits of `RRM_noW`; the epoch is picked on half of the validation recordings and counted on
+  the other half, compared with the best epoch on all of validation.
+- Detector seed: R (1 s overlapping) and H (0.5 s) each with two more detector seeds; switch to H only if the pooled
+  difference is ≥ +3 with ≥ 8/12 seeds up and H is higher for at least 2 of the 3 detector seeds.
+- Candidates per detector: top 3 or top 5 instead of 10; change only if fewer is better.
+- Cross-fitted training candidates: the overlapping-window detector's training candidates from the fold model that did
+  not see the recording; change only if better.
+
 ### Block 2 — the re-ranker
 
 | Arm | Change | Question |

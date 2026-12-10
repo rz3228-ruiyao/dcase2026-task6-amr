@@ -681,10 +681,10 @@
  {
   "repo": "reranker/par_run.py",
   "original": "重排器/par_run.py",
-  "original_sha256_8": "84fa745f",
+  "original_sha256_8": "20325980",
   "path_names_patched": false,
   "repo_patch": true,
-  "repo_sha256_8": "f6b2c41b"
+  "repo_sha256_8": "39edde24"
  },
  {
   "repo": "reranker/final_now.py",
@@ -699,5 +699,34 @@
   "original_sha256_8": "ce001b1c",
   "path_names_patched": false,
   "repo_sha256_8": "ce001b1c"
+ },
+ {
+  "repo": "reranker/final_ablate.py",
+  "original": "重排器/final_ablate.py",
+  "original_sha256_8": "b40e47ee",
+  "path_names_patched": false,
+  "repo_sha256_8": "b40e47ee"
+ },
+ {
+  "repo": "reranker/curve_xm.py",
+  "original": "重排器/curve_xm.py",
+  "original_sha256_8": "92323685",
+  "path_names_patched": false,
+  "repo_sha256_8": "92323685"
+ },
+ {
+  "repo": "reranker/seed_pool.py",
+  "original": "重排器/seed_pool.py",
+  "original_sha256_8": "7effec56",
+  "path_names_patched": false,
+  "repo_sha256_8": "7effec56"
+ },
+ {
+  "repo": "reranker/audit_queue.py",
+  "original": "重排器/audit_queue.py",
+  "original_sha256_8": "ab2e082d",
+  "path_names_patched": false,
+  "repo_patch": true,
+  "repo_sha256_8": "90633aa6"
  }
 ]

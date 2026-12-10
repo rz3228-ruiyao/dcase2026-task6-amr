@@ -8,7 +8,8 @@ recording-bootstrap intervals of the paired difference. See EXPERIMENTS.md for t
 The final system is **RRM without the 2-second-window detector** (`RRM_noW`): pool = KAIST orange + green + the
 overlapping-window detector; everything else as RRM (both fold memories, the same re-ranker). It replaced RRM after the
 detector-window study below, by the rule fixed before that study. RRM (with the 2-second-window detector as well) is
-kept in the tables as the previous final system; the two ablation blocks and the hyper-parameter arms were run on RRM.
+kept in the tables as the previous final system; the two ablation blocks and the hyper-parameter arms were run on RRM,
+and the ablations were then repeated on `RRM_noW` ("Checks on the final system" below).
 
 Validation, 341 queries. "First" = queries whose top-ranked interval has IoU ≥ 0.7 with a reference (R1@0.7 × 341);
 "R1@0.5" likewise at IoU ≥ 0.5; "top-10" = queries with any of the ten outputs at IoU ≥ 0.7; mAP = official
@@ -56,6 +57,8 @@ for those the output of a re-ranker trained on the KAIST candidates only (same s
 - The development-test split was scored seven times over the project (earlier systems included), always for a
   configuration fixed beforehand; `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
   optimistic.
+- The validation numbers include choosing the best of 20 epochs on validation; picking the epoch on half of the
+  recordings and counting on the other half gives 174.25 instead of 178.83 ("Epoch selection on validation" below).
 
 ## Block 1 — several detectors on the input side
 
@@ -133,6 +136,115 @@ Notes (facts only):
 - The arms run four at a time on one GPU (`reranker/par_run.py`); four seeds of RRM run that way gave byte-identical
   validation scores to the serial runs, and four serial re-runs after the study (`RRM_noW` and `WIN_RH`, seeds 2023
   and 42) matched as well. Crashed runs (native crashes of the machine) were moved aside and re-run from scratch.
+
+## Checks on the final system
+
+The two blocks were run on RRM; after the window study changed the final system, their ablations were repeated on
+`RRM_noW`, together with checks the blocks had not covered. All arms and decision rules were fixed before the runs;
+validation only, 12 re-ranker seeds per arm, the same paired bootstrap and decision rule. Batch 1:
+`reranker/final_ablate.py` (inputs), `reranker/curve_xm.py` (per-epoch hits), `reranker/audit_queue.py` →
+`analysis/audit1.json` (SHA-256 prefix `8e6a9d33`). Batch 2: four more detectors, `reranker/seed_pool.py` (pool), the same
+queue → `analysis/audit2.json` (SHA-256 prefix `11da38e8`). Checks run by the scripts: every `final_ablate.py` input
+first reproduces `RRM_noW`'s input file for file and then makes its one change; `seed_pool.py`'s pool reproduces the
+KAIST part of RRM's pool, and its `Rxf` arm reproduces `RRM_noW`'s validation files.
+
+### Ablations repeated on the final system
+
+Same columns as the blocks; Δ = arm − `RRM_noW`. Top-10 and mAP here are before the exact de-duplication of the output
+(`RRM_noW` before de-duplication: top-10 250.0, mAP 38.83). The last column is the same arm's Δ on RRM.
+
+| Arm | Change | Coverage | First | Δ first [95% CI] | Seeds ↓ / ↑ | Top-10 | mAP | Verdict (pre-registered rule) | Δ on RRM |
+|---|---|---:|---:|---|---:|---:|---:|---|---:|
+| — | nothing (`RRM_noW`) | 267 | 178.83 | — | — | 250.0 | 38.83 | — | — |
+| `noR` | overlapping-window detector (KAIST pool only) | 237 | 167.58 | −11.25 [−20.6, −2.8] | 12 / 0 | 235.3 | 37.63 | removing it hurts | −8.75 |
+| `list` | listwise loss instead of pointwise IoU regression | 267 | 171.33 | −7.5 [−12.6, −2.5] | 11 / 0 | 251.0 | 39.08 | pointwise is better | −5.17 |
+| `noO` | KAIST refined slots | 247 | 172.17 | −6.67 [−13.9, 0.0] | 12 / 0 | 242.9 | 38.88 | removing it hurts | −3.25 |
+| `nosem` | no 6 CLAP / novelty numbers | 267 | 173.42 | −5.42 [−12.2, +0.8] | 11 / 1 | 249.3 | 37.78 | removing it hurts | −7.42 |
+| `noG` | KAIST saliency proposals | 253 | 174.58 | −4.25 [−11.4, +2.6] | 10 / 2 | 246.8 | 37.54 | removing it hurts | −5.0 |
+| `notextsem` | no text cross-attention and no 6 numbers (no text path at all) | 267 | 174.58 | −4.25 [−11.2, +2.2] | 11 / 1 | 248.3 | 37.77 | removing it hurts | — |
+| `inside` | inside segment only (edges and outside masked) | 267 | 174.67 | −4.17 [−12.1, +3.7] | 10 / 1 | 252.2 | 38.25 | removing edges/outside hurts | −4.0 |
+| `noset` | no self-attention between candidates | 267 | 175.92 | −2.92 [−6.1, 0.0] | 7 / 2 | 249.2 | 38.85 | not measurable (below 3) | −2.75 |
+| `kmem` | KAIST-recipe fold memory only | 267 | 176.58 | −2.25 [−6.6, +2.1] | 9 / 2 | 250.3 | 38.69 | not measurable | −2.75 |
+| `noxf` | memories from full-data detectors instead of cross-fitted folds | 267 | 177.5 | −1.33 [−8.3, +5.2] | 8 / 3 | 244.0 | 37.81 | not measurable (first); top-10 −6.0 | −0.83 |
+| `rmem` | overlapping-window fold memory only | 267 | 177.75 | −1.08 [−3.8, +1.5] | 7 / 3 | 249.3 | 38.78 | not measurable | — |
+| `nosrc` | source label of each candidate set to zero | 267 | 178.25 | −0.58 [−3.2, +2.2] | 6 / 5 | 250.2 | 38.97 | not measurable | — |
+| `notext` | no cross-attention to the text | 267 | 178.42 | −0.42 [−2.8, +2.1] | 6 / 5 | 249.3 | 38.96 | not measurable | +0.33 |
+| `nop` | detectors' scores not given | 267 | 178.92 | +0.08 [−3.5, +4.0] | 7 / 4 | 249.3 | 38.94 | not measurable | +1.5 |
+
+Notes (facts only):
+- No arm is better than `RRM_noW` by the rule, so no part of the final system is removed.
+- Every verdict is the same as on RRM. `noR` here removes our only detector (on RRM the 2-second-window detector stayed).
+- Only `noR` and `list` have a bootstrap interval that excludes zero.
+- Removing the text cross-attention alone does nothing measurable (−0.42); removing the 6 numbers alone costs −5.42;
+  removing both costs −4.25.
+- Re-runs: two runs (`NOW_nosem_s19`, `CURVE_RRMnoW_s7`) hit a native crash of the machine and were moved aside and
+  re-run from scratch by `reranker/par_run.py`; one (`NOW_rmem_s19`) failed while Python was still importing torch,
+  before writing anything, and was re-run from scratch.
+
+### Epoch selection on validation
+
+Every run keeps the epoch with the best validation first hits, so validation numbers include that choice.
+`reranker/curve_xm.py` re-ran `RRM_noW`'s 12 seeds recording each epoch's hits per query (it reproduces the original
+runs: same best epochs and first hits, identical validation scores for seed 2023). Split-half check: the validation
+recordings are split in two halves (`Random(62026)`); the epoch is picked on one half and counted on the other, both
+ways, and the two counts are added.
+
+| Epoch choice | First (mean of 12 seeds) |
+|---|---:|
+| best epoch on all of validation (reported number) | 178.83 |
+| epoch picked on the other half (split-half) | 174.25 |
+| last epoch (20) | 162.83 |
+
+- Optimism of the reported validation number from choosing the epoch: about 4.6 queries (1.3 points of R1@0.7).
+- Best epochs fall between 2 and 8 of 20. The test models stop at the epoch chosen on validation, so the test numbers
+  are not affected by this choice.
+
+### Detector seed: 1 s overlapping window (R) vs 0.5 s window (H)
+
+In the window study H was second at step 1 (177.5 vs 178.83), with one detector seed each. Two more detectors of each
+were trained with the exact same command and another seed (42, 17), one at a time. Each pool = KAIST + that detector;
+memories as in `RRM_noW`. Rule fixed before the runs: switch to H only if the pooled difference (per-query hits
+averaged over the three detector seeds) is ≥ +3 with ≥ 8/12 re-ranker seeds up and H is higher for at least 2 of the
+3 detector seeds.
+
+| Detector seed | R | H | H − R |
+|---|---:|---:|---:|
+| 2023 (window study) | 178.83 | 177.50 | −1.33 |
+| 42 | 175.42 | 174.58 | −0.83 |
+| 17 | 174.17 | 177.00 | +2.83 |
+
+- Pooled H − R: +0.22 [−6.1, +6.2]; re-ranker seeds 5 up, 5 down, 2 equal (`audit2.json` lists one of the equal seeds
+  as up because of a floating-point residue of 3e-14). H is higher for 1 of 3 detector seeds. Decision: keep R.
+- The detector seed alone moves the result by up to 4.67 first hits for R (174.17–178.83) and 2.92 for H, of the same
+  size as the decision threshold of 3.
+
+### Number of candidates per detector
+
+The final system adds each detector's top 10 candidates. Arms keep only the top 3 or top 5 of the overlapping-window
+detector (KAIST candidates unchanged). Rule fixed before the runs: change only if fewer candidates is better.
+
+| Arm | Candidates kept | Coverage | First | Δ first [95% CI] | Seeds ↓ / ↑ | Top-10 | mAP | Verdict |
+|---|---:|---:|---:|---|---:|---:|---:|---|
+| — | 10 (`RRM_noW`) | 267 | 178.83 | — | — | 250.0 | 38.83 | — |
+| `top5` | 5 | 263 | 177.67 | −1.17 [−4.8, +2.3] | 8 / 3 | 252.9 | 39.30 | not measurable |
+| `top3` | 3 | 258 | 176.83 | −2.0 [−7.0, +2.8] | 9 / 2 | 251.8 | 39.40 | not measurable |
+
+Decision: keep 10.
+
+### Cross-fitted training candidates
+
+In `RRM_noW` the memories of the training queries are cross-fitted, but the overlapping-window detector's training
+candidates come from the detector trained on all training recordings. Arm `Rxf` takes each training query's candidates
+from the fold model that did not see its recording (checked: 0 of 2,069 training queries come from a fold model that saw
+its recording); validation and test candidates are unchanged. Rule fixed before the runs: change only if better.
+
+| Arm | Coverage | First | Δ first [95% CI] | Seeds ↓ / ↑ | Top-10 | mAP | Verdict |
+|---|---:|---:|---|---:|---:|---:|---|
+| `Rxf` | 267 | 178.0 | −0.83 [−6.2, +4.5] | 7 / 4 | 250.0 | 39.31 | not measurable; keep |
+
+Batch 2 run notes (facts only): the four detectors were first trained two at a time and exceeded the machine's 32 GB of
+memory; they were stopped at a mid-epoch checkpoint and resumed one at a time (`--stop-file` / `--resume` restore the
+optimizer, scheduler and random state). No re-ranker run of batch 2 was repeated.
 
 ## Block 2 — the re-ranker
 

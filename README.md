@@ -66,6 +66,7 @@ Main files of the final system:
 | Final system's input (RRM's input without the 2-second-window detector) | `reranker/bm_ablate.py d3` → `pool3Msemkrmxm_d3` |
 | Ablations and their analysis | `reranker/bm_ablate.py`, `reranker/bm_queue.py`, `reranker/bm_check.py` |
 | Detector-window study | `features/win_extract.py` (new window grids), `reranker/win_pool.py` (superset pool, subset arms), `reranker/win_queue.py` (detectors, forward selection → `analysis/win.json`), `reranker/par_run.py` (four runs at a time) |
+| Checks on the final system | `reranker/final_ablate.py` (ablation inputs), `reranker/curve_xm.py` (per-epoch hits), `reranker/seed_pool.py` (detector-seed and cross-fitted-candidate pool), `reranker/audit_queue.py` (→ `analysis/audit1.json`, `analysis/audit2.json`) |
 | Test-set scoring | `reranker/bm_final.py` (RRM), `reranker/final_now.py` + `reranker/final_now_queue.py` (final system) |
 
 ## Data release v1 (for continuing experiments)
@@ -161,5 +162,8 @@ both default to the Python running the queue.
    trains the three new detectors (about 0.5–0.7 h each), builds the superset pool, runs the forward selection and
    writes `analysis/win.json`. Test run of the final system: `reranker/final_now.py build`, then
    `reranker/final_now_queue.py` → `final/now_final_report.json`.
+5. Checks on the final system: `python -B -X utf8 reranker/audit_queue.py` (after step 4; resumable, pause with
+   `xfit/STOP_REQUESTED`). Batch 1 writes `analysis/audit1.json`; batch 2 trains four detectors one at a time
+   (about 0.5–0.7 h each; two at once need more than 32 GB of memory) and writes `analysis/audit2.json`.
 
 Each re-ranker run takes about 45 s on one GPU; the whole ablation set (14 systems × 12 seeds) about 2–3 hours.
