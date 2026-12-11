@@ -54,8 +54,9 @@ for those the output of a re-ranker trained on the KAIST candidates only (same s
 - Secondary count (older protocol: the system only on the 1,185 queries of the first frozen test cache, the KAIST-only
   re-ranker on the other 162): `RRM_noW` first 566.7, mAP 33.40; RRM first 573.3, R1@0.7 42.6%, top-10 915.0, mAP 33.15;
   difference −6.7 [−20.0, +7.0].
-- The development-test split was scored eight times over the project (earlier systems included), always for a
-  configuration fixed beforehand (the eighth look only added the descriptive rows below); `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
+- The development-test split was scored nine times over the project (earlier systems included), always for a
+  configuration fixed beforehand (the eighth look only added the descriptive rows below, the ninth was a diagnosis;
+  the final system was frozen before both); `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
   optimistic.
 - The validation numbers include choosing the best of 20 epochs on validation; picking the epoch on half of the
   recordings and counting on the other half gives 174.25 instead of 178.83 ("Epoch selection on validation" below).
@@ -83,6 +84,34 @@ the seventh look (581 / 565 / 579).
 - First hits by length of the longest reference (short ≤ 3 s: 366 queries, mid 3–10 s: 416, long > 10 s: 565):
   rule G 72 / 127 / 246; score-only 74 / 135 / 250; `RRM_noRW` 105.33 / 159.0 / 303.33; final system 101.67 / 170.33 / 303.0.
   On validation the detector's step was mostly on short events (+6.1); on development-test it is on mid-length events.
+
+### Development-test: why the detector's step is not measurable (ninth look, diagnostic)
+
+Fixed beforehand; the final system is frozen and the locked 3-seed test numbers above stay as they are
+(`reranker/test_diag.py`, code prefix `35a097f4`; source `final/test_diag_report.json`, SHA-256 prefix `31c34b12`).
+Nine more re-ranker seeds (7, 99, 123, 11, 13, 19, 29, 31, 37) for the final system and for `RRM_noRW` (each reproduces its
+validation run's best epoch and first hits), plus `FINAL_RRpoint` for the 14 queries without audio; the detector is the
+same (seed 2023).
+
+| 12 re-ranker seeds, development-test | First | R1@0.7 (%) | R1@0.5 | Top-10 | mAP |
+|---|---:|---:|---:|---:|---:|
+| KAIST candidates, final re-ranker (`RRM_noRW`) | 566.5 | 42.06 | 781.08 | 851.0 | 33.22 |
+| Final system `RRM_noW` | 569.17 | 42.25 | 783.92 | 931.0 | 33.94 |
+
+- Final − `RRM_noRW`: +2.67 [−11.9, +17.3], 6 seeds up / 5 down / 1 equal: not measurable (validation: +11.25, 12/12 up).
+  Top-10 +80 and mAP +0.72 in the same direction on every seed. The first three seeds were high (+7.33 over 3 seeds).
+- Churn (mean per seed) when the detector's candidates are added:
+
+| Split | Gained first hits | Lost first hits | Net | Gained with a detector-only top | Lost with a detector-only top | Hit share on queries only the detector covers |
+|---|---:|---:|---:|---:|---:|---:|
+| validation (341) | 24.92 | 13.67 | +11.25 | 20.42 | 10.17 | 39.4% (of 30) |
+| development-test (1,347) | 68.5 | 65.83 | +2.67 | 45.25 | 42.67 | 20.5% (of 107) |
+
+  "Detector-only" = the top interval is not among the KAIST candidates of that query. The re-ranker puts a detector-only
+  candidate first in about a third of the queries (development-test 426.75 of 1,347; validation 133.33 of 341); on
+  development-test that fixes about as many queries as it breaks, on validation twice as many.
+- Validation was favourable for this step in several ways: the window was chosen on validation; the detector seed 2023 is
+  the best of three on validation (seeds 42 / 17 give +7.84 / +6.59 for the same step); epochs are chosen on validation.
 
 ## Block 1 — several detectors on the input side
 

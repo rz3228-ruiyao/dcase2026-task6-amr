@@ -821,5 +821,12 @@
   "original_sha256_8": "54b8efdc",
   "path_names_patched": false,
   "repo_sha256_8": "a2622530"
+ },
+ {
+  "repo": "reranker/test_diag.py",
+  "original": "重排器/test_diag.py",
+  "original_sha256_8": "35a097f4",
+  "path_names_patched": false,
+  "repo_sha256_8": "35a097f4"
  }
 ]
