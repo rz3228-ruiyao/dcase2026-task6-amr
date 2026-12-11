@@ -76,7 +76,7 @@ Main files of the final system:
 | Checks on the final system | `reranker/final_ablate.py` (ablation inputs), `reranker/curve_xm.py` (per-epoch hits), `reranker/seed_pool.py` (detector-seed and cross-fitted-candidate pool), `reranker/audit_queue.py` (→ `analysis/audit1.json`, `analysis/audit2.json`) |
 | Outside range and the proposal's hyper-parameters, re-run on the final system | `reranker/outer_hp.py` + `reranker/outer_queue.py` (→ `analysis/outer.json`), `reranker/hp_now.py` + `reranker/hp_now_queue.py` (→ `analysis/hp_now.json`) |
 | 160 ms re-test on our detectors | `features/fine_extract.py` (columns), `detector/fine160_branch.py`, `detector/train_f160.py`, `detector/cache_f160.py`, `reranker/fine160_pool.py`, `reranker/fine160_queue.py` (→ `analysis/fine160_detectors.json`, `analysis/fine160.json`), `reranker/fine160_nov.py` (non-overlapping host → `analysis/fine160_nov_detectors.json`); `reranker/gmemb.py --ref` |
-| Test-set scoring | `reranker/bm_final.py` (RRM), `reranker/final_now.py` + `reranker/final_now_queue.py` (final system) |
+| Test-set scoring | `reranker/bm_final.py` (RRM), `reranker/final_now.py` + `reranker/final_now_queue.py` (final system), `reranker/test_extra.py` (descriptive development-test rows: KAIST rules, score-only, KAIST candidates + re-ranker, by length) |
 
 ## Data release v1 (for continuing experiments)
 

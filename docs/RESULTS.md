@@ -54,11 +54,35 @@ for those the output of a re-ranker trained on the KAIST candidates only (same s
 - Secondary count (older protocol: the system only on the 1,185 queries of the first frozen test cache, the KAIST-only
   re-ranker on the other 162): `RRM_noW` first 566.7, mAP 33.40; RRM first 573.3, R1@0.7 42.6%, top-10 915.0, mAP 33.15;
   difference −6.7 [−20.0, +7.0].
-- The development-test split was scored seven times over the project (earlier systems included), always for a
-  configuration fixed beforehand; `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
+- The development-test split was scored eight times over the project (earlier systems included), always for a
+  configuration fixed beforehand (the eighth look only added the descriptive rows below); `RRM_noW` was chosen on validation by a step-wise search, so its validation number is
   optimistic.
 - The validation numbers include choosing the best of 20 epochs on validation; picking the epoch on half of the
   recordings and counting on the other half gives 174.25 instead of 178.83 ("Epoch selection on validation" below).
+
+### Development-test: the contribution breakdown (eighth look, descriptive)
+
+The report's main metric is development-test R1@0.7, so the rows that existed only on validation were scored on
+development-test once, fixed beforehand and with nothing selected (`reranker/test_extra.py`, code prefix `54b8efdc`;
+source `final/test_extra_report.json`, SHA-256 prefix `38dc1398`). Same protocol as the final system's test run: the
+1,333 queries with features use each system, the 14 without audio the same-seed KAIST-only re-ranker; outputs exactly
+de-duplicated, top 10. `FINAL_RRMnoRW_s{2023,42,17}` (KAIST candidates only, the final re-ranker and its two memories;
+input `pool3MsemkrmxmF_d23`) reproduce `RRM_noRW`'s best epoch and validation first hits; the final system reproduces
+the seventh look (581 / 565 / 579).
+
+| System (1,347 queries; re-rankers: mean of 3 seeds) | First | R1@0.7 (%) | R1@0.5 | Top-10 | mAP | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| KAIST System 3, released rule K (orange only) | 420 | 31.2 | 652 | 716 | 26.07 | 716 |
+| KAIST System 3, released rule G (authors' fusion) | 445 | 33.0 | 673 | 820 | 28.88 | 861 |
+| Final pool ranked by the detectors' own scores (no re-ranker) | 459 | 34.1 | 685 | 886 | 30.57 | 968 |
+| KAIST candidates, final re-ranker (`RRM_noRW`) | 567.67 | 42.1 | 779.67 | 851.67 | 33.20 | 861 |
+| **Final system `RRM_noW`** | **575.0** | **42.7** | 782.33 | 932.67 | 33.99 | 968 |
+
+- `RRM_noRW` per seed: first 566, 578, 559. Final system − `RRM_noRW` (the overlapping-window detector's contribution,
+  descriptive): +7.33 [−10.0, +25.0], per seed +15, −13, +20; on validation the same step is +11.25 (12/12 seeds up).
+- First hits by length of the longest reference (short ≤ 3 s: 366 queries, mid 3–10 s: 416, long > 10 s: 565):
+  rule G 72 / 127 / 246; score-only 74 / 135 / 250; `RRM_noRW` 105.33 / 159.0 / 303.33; final system 101.67 / 170.33 / 303.0.
+  On validation the detector's step was mostly on short events (+6.1); on development-test it is on mid-length events.
 
 ## Block 1 — several detectors on the input side
 
