@@ -510,10 +510,10 @@
  {
   "repo": "reranker/gmemb.py",
   "original": "重排器/gmemb.py",
-  "original_sha256_8": "f562757c",
+  "original_sha256_8": "1913d726",
   "path_names_patched": false,
   "repo_patch": true,
-  "repo_sha256_8": "bedcafc0"
+  "repo_sha256_8": "bd6e8684"
  },
  {
   "repo": "reranker/green_train.py",
@@ -728,5 +728,91 @@
   "path_names_patched": false,
   "repo_patch": true,
   "repo_sha256_8": "90633aa6"
+ },
+ {
+  "repo": "detector/cache_f160.py",
+  "original": "完全版/cache_f160.py",
+  "original_sha256_8": "1b8db279",
+  "path_names_patched": false,
+  "repo_sha256_8": "2c8cd4ae"
+ },
+ {
+  "repo": "detector/fine160_branch.py",
+  "original": "完全版/fine160_branch.py",
+  "original_sha256_8": "b8c672c4",
+  "path_names_patched": false,
+  "repo_sha256_8": "fa73c002"
+ },
+ {
+  "repo": "detector/train_f160.py",
+  "original": "完全版/train_f160.py",
+  "original_sha256_8": "18781959",
+  "path_names_patched": true,
+  "repo_sha256_8": "a3149988"
+ },
+ {
+  "repo": "features/fine_extract.py",
+  "original": "features/fine_extract.py",
+  "original_sha256_8": "6425d0aa",
+  "path_names_patched": true,
+  "repo_sha256_8": "2d9a34d8"
+ },
+ {
+  "repo": "reranker/fine160_nov.py",
+  "original": "重排器/fine160_nov.py",
+  "original_sha256_8": "dd278695",
+  "path_names_patched": false,
+  "repo_sha256_8": "dd278695"
+ },
+ {
+  "repo": "reranker/fine160_pool.py",
+  "original": "重排器/fine160_pool.py",
+  "original_sha256_8": "1cec0cbc",
+  "path_names_patched": false,
+  "repo_sha256_8": "1cec0cbc"
+ },
+ {
+  "repo": "reranker/fine160_queue.py",
+  "original": "重排器/fine160_queue.py",
+  "original_sha256_8": "a3a28821",
+  "path_names_patched": false,
+  "repo_sha256_8": "353b8037"
+ },
+ {
+  "repo": "reranker/hp_now.py",
+  "original": "重排器/hp_now.py",
+  "original_sha256_8": "c5c0a515",
+  "path_names_patched": false,
+  "repo_sha256_8": "c5c0a515"
+ },
+ {
+  "repo": "reranker/hp_now_queue.py",
+  "original": "重排器/hp_now_queue.py",
+  "original_sha256_8": "3039728c",
+  "path_names_patched": false,
+  "repo_sha256_8": "3039728c"
+ },
+ {
+  "repo": "reranker/outer_hp.py",
+  "original": "重排器/outer_hp.py",
+  "original_sha256_8": "32ae1188",
+  "path_names_patched": false,
+  "repo_sha256_8": "32ae1188"
+ },
+ {
+  "repo": "reranker/outer_queue.py",
+  "original": "重排器/outer_queue.py",
+  "original_sha256_8": "a8c0e87e",
+  "path_names_patched": false,
+  "repo_sha256_8": "a8c0e87e"
+ },
+ {
+  "repo": "tools/make_figures.py",
+  "original": null,
+  "original_sha256_8": null,
+  "path_names_patched": false,
+  "repo_patch": false,
+  "repo_only": true,
+  "repo_sha256_8": "94d34189"
  }
 ]

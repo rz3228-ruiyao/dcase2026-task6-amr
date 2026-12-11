@@ -17,8 +17,11 @@ encoder, DETR slots with cascade refinement, plus saliency proposals) and change
 2. **Re-ranker.** A small learned model scores every candidate of the pool (about 24 per query) from the audio around
    it, the text, and a few per-candidate numbers, and replaces KAIST's own ordering.
 
-The proposal's second idea — 160 ms fine-grained audio tokens for sharper boundaries — was implemented in several
-ways and did not help; it is documented separately in [docs/RESULTS.md](docs/RESULTS.md#160-ms-fine-features).
+The proposal's second idea — 160 ms fine-grained audio tokens for sharper boundaries — did not help the system. It was
+tried first on the KAIST detector, then re-tested on our own detectors with the final system's training command
+(non-overlapping and overlapping windows): the overlapping-window detector itself got better (first hits 147 vs 132–137
+over three seeds of the plain detector), but the full system did not (+0.67 / +0.92 first hits, not measurable). See
+[docs/RESULTS.md](docs/RESULTS.md#160-ms-fine-features).
 
 Results, ablations and the exact experimental protocol: [docs/RESULTS.md](docs/RESULTS.md) and
 [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
@@ -40,18 +43,22 @@ Results, ablations and the exact experimental protocol: [docs/RESULTS.md](docs/R
    exact de-duplication of identical intervals → top-10 output
 ```
 
+Figures (made by `tools/make_figures.py`): [system overview](docs/figures/fig1_overview.png),
+[re-ranker](docs/figures/fig3_reranker.png), and the [160 ms branch](docs/figures/fig2_branch.png) that was tested but is
+not in the final system.
+
 ## Repository layout
 
 | Folder | What it contains |
 |---|---|
 | `reranker/` | Candidate pools, cross-fitted memories, the re-ranker, ablations, evaluation. Start at `bm_queue.py`. |
-| `detector/` | Training and export of our BiMamba detectors with the KAIST recipe (`train_v.py`, `cache_v.py`, `xfit_cache.py`). |
+| `detector/` | Training and export of our BiMamba detectors with the KAIST recipe (`train_v.py`, `cache_v.py`, `xfit_cache.py`); the 160 ms branch for them (`fine160_branch.py`, `train_f160.py`, `cache_f160.py`). |
 | `kaist_recipe/`, `runner/` | Training loop, data handling and fusion code shared by the detectors (our re-implementation of the KAIST recipe). |
-| `features/` | M2D-CLAP feature extraction from the CASTELLA waveforms (1 s, overlapping and 2 s windows; `win_extract.py` for the window study). |
+| `features/` | M2D-CLAP feature extraction from the CASTELLA waveforms (1 s, overlapping and 2 s windows; `win_extract.py` for the window study; `fine_extract.py` for the 160 ms columns). |
 | `fine_160ms/` | The 160 ms fine-feature experiments (fine-token extraction, gated fine-token input, probes). |
 | `evaluation/` | Metrics and validation scoring helpers. |
 | `upstream/kaist/` | KAIST System 3 source (MIT licence, see `upstream/kaist/LICENSE`); weights and data are not included. |
-| `docs/` | Results, experimental design, and `file_map.json` (every file here → its path and SHA-256 in our working tree). |
+| `docs/` | Results, experimental design, architecture figures, and `file_map.json` (every file here → its path and SHA-256 in our working tree). |
 
 Main files of the final system:
 
@@ -67,6 +74,8 @@ Main files of the final system:
 | Ablations and their analysis | `reranker/bm_ablate.py`, `reranker/bm_queue.py`, `reranker/bm_check.py` |
 | Detector-window study | `features/win_extract.py` (new window grids), `reranker/win_pool.py` (superset pool, subset arms), `reranker/win_queue.py` (detectors, forward selection → `analysis/win.json`), `reranker/par_run.py` (four runs at a time) |
 | Checks on the final system | `reranker/final_ablate.py` (ablation inputs), `reranker/curve_xm.py` (per-epoch hits), `reranker/seed_pool.py` (detector-seed and cross-fitted-candidate pool), `reranker/audit_queue.py` (→ `analysis/audit1.json`, `analysis/audit2.json`) |
+| Outside range and the proposal's hyper-parameters, re-run on the final system | `reranker/outer_hp.py` + `reranker/outer_queue.py` (→ `analysis/outer.json`), `reranker/hp_now.py` + `reranker/hp_now_queue.py` (→ `analysis/hp_now.json`) |
+| 160 ms re-test on our detectors | `features/fine_extract.py` (columns), `detector/fine160_branch.py`, `detector/train_f160.py`, `detector/cache_f160.py`, `reranker/fine160_pool.py`, `reranker/fine160_queue.py` (→ `analysis/fine160_detectors.json`, `analysis/fine160.json`), `reranker/fine160_nov.py` (non-overlapping host → `analysis/fine160_nov_detectors.json`); `reranker/gmemb.py --ref` |
 | Test-set scoring | `reranker/bm_final.py` (RRM), `reranker/final_now.py` + `reranker/final_now_queue.py` (final system) |
 
 ## Data release v1 (for continuing experiments)
@@ -85,7 +94,7 @@ tar files on Google Drive: **[Google Drive folder](https://drive.google.com/driv
 Raw audio is not included (CASTELLA and Clotho-Moment are about 45 GB); get it from the official dataset pages if
 you need to re-extract features. The data release is enough for everything below except the detector-window study:
 its three new feature grids and three new detectors (H, V, F) are not in v1 and need the raw CASTELLA audio
-(`features/win_extract.py`, then `reranker/win_queue.py`).
+(`features/win_extract.py`, then `reranker/win_queue.py`); likewise the 160 ms re-test needs the raw audio for its columns (`features/fine_extract.py`, step 6 below).
 
 Set-up (Windows, PowerShell; other systems: same steps with your shell's syntax):
 
@@ -165,5 +174,14 @@ both default to the Python running the queue.
 5. Checks on the final system: `python -B -X utf8 reranker/audit_queue.py` (after step 4; resumable, pause with
    `xfit/STOP_REQUESTED`). Batch 1 writes `analysis/audit1.json`; batch 2 trains four detectors one at a time
    (about 0.5–0.7 h each; two at once need more than 32 GB of memory) and writes `analysis/audit2.json`.
+   Outside range and hyper-parameters on the final system (CPU input builds, then 12 seeds per arm):
+   `python -B -X utf8 reranker/outer_queue.py` → `analysis/outer.json`; `python -B -X utf8 reranker/hp_now_queue.py`
+   → `analysis/hp_now.json`. Both need only the data release.
+6. 160 ms re-test: `features/fine_extract.py check 12` (must pass), `features/fine_extract.py run` (M2D-CLAP
+   environment; writes `assets/castella/fine160/{even,odd}`, about 7.2 GB, and `assets/castella/winext/C160`, about
+   2.1 GB; not in data release v1, needs the raw CASTELLA audio), then `python -B -X utf8 reranker/fine160_queue.py`
+   (self-check, five detectors one at a time, pools, 12 seeds per system arm → `analysis/fine160_detectors.json`,
+   `analysis/fine160.json`) and `python -B -X utf8 reranker/fine160_nov.py` (non-overlapping host →
+   `analysis/fine160_nov_detectors.json`).
 
 Each re-ranker run takes about 45 s on one GPU; the whole ablation set (14 systems × 12 seeds) about 2–3 hours.

@@ -246,6 +246,30 @@ Batch 2 run notes (facts only): the four detectors were first trained two at a t
 memory; they were stopped at a mid-epoch checkpoint and resumed one at a time (`--stop-file` / `--resume` restore the
 optimizer, scheduler and random state). No re-ranker run of batch 2 was repeated.
 
+### Outside range and the proposal's hyper-parameters on the final system
+
+The hyper-parameter arms above were run on RRM; these repeat them on `RRM_noW` and add the outside range
+(`reranker/outer_queue.py` → `analysis/outer.json`, SHA-256 prefix `82d8a4d2`; `reranker/hp_now_queue.py` →
+`analysis/hp_now.json`, prefix `d4d4b2a6`). The re-ranker changes, the candidate pool does not (coverage 267 in every arm).
+Top-10 and mAP before de-duplication (`RRM_noW`: 250.0 / 38.83).
+
+| Arm | Change (default) | First | Δ first [95% CI] | Seeds ↓ / ↑ | Top-10 | mAP | Verdict (pre-registered rule) |
+|---|---|---:|---|---:|---:|---:|---|
+| — | nothing (`RRM_noW`) | 178.83 | — | — | 250.0 | 38.83 | — |
+| `o5` | outside range 5 s (10 s) | 178.75 | −0.08 [−2.2, +2.0] | 4 / 3 | 250.33 | 38.93 | not measurable; keep 10 s |
+| `o20` | outside range 20 s (10 s) | 178.25 | −0.58 [−3.1, +1.9] | 5 / 2 | 249.58 | 38.86 | not measurable; keep 10 s |
+| `noout` | outside segments masked | 177.17 | −1.67 [−3.7, +0.3] | 8 / 2 | 250.83 | 38.79 | not measurable; kept by design |
+| `w1` | edge half-width 1 s (2 s) | 178.75 | −0.08 [−3.0, +2.8] | 6 / 5 | 251.25 | 39.02 | not measurable |
+| `w4` | edge half-width 4 s (2 s) | 176.25 | −2.58 [−7.4, +2.2] | 8 / 2 | 249.67 | 38.25 | not measurable |
+| `m2d` | M2D-CLAP frames instead of detector memory | 168.33 | −10.5 [−19.5, −1.7] | 12 / 0 | 253.83 | 38.36 | detector memory is better |
+| `both` | detector memory and M2D-CLAP frames | 177.5 | −1.33 [−5.9, +3.2] | 7 / 3 | 251.42 | 38.79 | not measurable; keep the simpler |
+| `d64` | width 64 (128) | 176.75 | −2.08 [−5.0, +0.8] | 9 / 3 | 249.5 | 38.86 | not measurable |
+| `d256` | width 256 (128) | 177.58 | −1.25 [−4.1, +1.7] | 7 / 3 | 249.67 | 38.52 | not measurable |
+| `l2` | 2 layers (1) | 176.83 | −2.0 [−4.6, +0.5] | 9 / 3 | 249.83 | 38.84 | not measurable |
+
+Decision: no arm is better; the final system keeps detector memory, w = 2 s, outside range 10 s, d = 128, 1 layer.
+`m2d` loses first hits on every seed but has the highest top-10 (253.83).
+
 ## Block 2 — the re-ranker
 
 Same columns; the candidate pool is unchanged in every arm (coverage 272, 34.4 candidates per query).
@@ -316,3 +340,44 @@ Probe (no training): how well a frame separates "inside the event" from "outside
 
 Reading: the 160 ms M2D-CLAP vectors are noisier than the 1 s ones even when the boundaries are exact, so the
 problem is the feature, not the whole-second labels; denser sampling of 1 s windows gives no sharper boundary either.
+
+### Re-test on our own detectors
+
+Design in [EXPERIMENTS.md](EXPERIMENTS.md#the-160-ms-fine-features-proposal-modification-2). Validation set of 341
+queries, as everywhere else in the final-system work. Self-checks passed: with the branch switched off, epochs 1–2 of
+the overlapping-window command (`analysis/fine160_selfcheck.json`, prefix `dde7db68`) and of the non-overlapping command
+(`analysis/fine160_nov_selfcheck.json`, prefix `afe1e8c2`) give byte-identical validation predictions.
+
+Detector level (each detector alone, seed 2023; `analysis/fine160_detectors.json`, prefix `21df20d7`, and
+`analysis/fine160_nov_detectors.json`, prefix `6010af63`). Short = queries whose references are all ≤ 3 s (66). Start
+error = mean |start − reference start| in seconds over the queries whose top interval has IoU ≥ 0.5. Bold = outside the
+plain overlapping-window detector's range over three seeds.
+
+| Detector | First | R1@0.5 | Top-10 | Short first | Short top-10 | Start error (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| KAIST-recipe detector, non-overlapping (`K2023`) | 130 | 176 | 190 | 14 | 23 | 1.52 |
+| + gate branch, hidden 128 (`F160Kg`) | 130 | 188 | 210 | 17 | 30 | 1.70 |
+| overlapping-window detector, 3 seeds (`RM2023`, `s42`, `s17`) | 132–137 | 174–189 | 195–221 | 13–18 | 23–30 | 1.75–2.26 |
+| arm A: centre 160 ms column as input (`C160`) | 127 | 172 | 196 | 13 | 23 | 1.85 |
+| + gate branch, hidden 128 (`F160g`) | **147** | **195** | 212 | **23** | **33** | **1.47** |
+| + gate branch, hidden 64 (`F160h64`) | **139** | **195** | 214 | **22** | **31** | **1.42** |
+| + gate branch, hidden 256 (`F160h256`) | 136 | **192** | 206 | **21** | **34** | 1.91 |
+| + softmax scoring (`F160soft`) | 137 | 184 | 206 | 17 | 26 | 2.04 |
+
+Best arm B by the pre-registered key: `F160g`. Non-overlapping host: +0 first hits (rule: ≥ 6), so no system-level run.
+
+System level (`analysis/fine160.json`, prefix `5179ac89`; 12 re-ranker seeds, paired with `RRM_noW`; top-10 and mAP
+before de-duplication, `RRM_noW` 250.0 / 38.83, coverage 267):
+
+| Detector | Arm | Coverage | First | Δ first [95% CI] | Seeds ↓ / ↑ | Top-10 | mAP | Verdict |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| `C160` | `add` (fourth source) | 272 | 180.25 | +1.42 [−2.7, +5.7] | 3 / 8 | 246.75 | 38.18 | not measurable |
+| `C160` | `rep` (replaces the overlapping-window detector) | 261 | 176.5 | −2.33 [−10.7, +5.6] | 10 / 1 | 244.58 | 38.68 | not measurable |
+| `F160g` | `add` | 275 | 179.5 | +0.67 [−4.6, +6.0] | 6 / 5 | 248.33 | 38.55 | not measurable |
+| `F160g` | `rep` | 265 | 179.75 | +0.92 [−5.2, +7.0] | 5 / 6 | 250.92 | 39.42 | not measurable |
+
+Decision: no arm passes, so no replication and no change to the final system; `F160n3` and `F160ctx` were not run.
+Reading (facts): the gate branch on overlapping windows improves the detector's own top interval, mostly on short
+events and start times, but the re-ranker already recovers those hits from the existing pool; on non-overlapping windows
+only R1@0.5 and top-10 rise.
+

@@ -94,6 +94,13 @@ Fixed before the runs; every arm starts from `RRM_noW`'s input; 12 seeds; valida
 - Candidates per detector: top 3 or top 5 instead of 10; change only if fewer is better.
 - Cross-fitted training candidates: the overlapping-window detector's training candidates from the fold model that did
   not see the recording; change only if better.
+- Outside range on `RRM_noW` (`reranker/outer_hp.py`): the outside segments of both memory families read 5 s (`o5`) or
+  20 s (`o20`) on each side instead of 10 s, or are masked (`noout`, which is also the ablation of the outside segment).
+  Check before writing: range 10 reproduces `RRM_noW`'s input exactly. Rule: change 10 s only if an arm is better.
+- The proposal's hyper-parameters on `RRM_noW` (`reranker/hp_now.py`): edge half-width 1 s / 4 s (`w1`, `w4`), M2D-CLAP
+  frames instead of detector memory (`m2d`) or both concatenated (`both`), width 64 / 256 (`d64`, `d256`), 2 layers
+  (`l2`). Check: every input equals `RRM_noW`'s except the segments. Rule: change a setting only if an arm is better;
+  otherwise keep detector memory, w = 2, d = 128, 1 layer.
 
 ### Block 2 — the re-ranker
 
@@ -115,3 +122,27 @@ Run earlier, on the KAIST detector alone (all with BiMamba); each compared with 
 an ideal "pick the boundary" set-up for the re-ranker; gated fine tokens added to the KAIST input (frozen and
 fine-tuned); the fine-tuned detector's candidates fed to the re-ranker (proposal's E3); and a probe of how well 160 ms, 0.5 s and 1 s M2D-CLAP vectors separate inside from outside
 near exact boundaries (CASTELLA and Clotho-Moment).
+
+Re-test on our own detectors (fixed before the runs; `reranker/fine160_queue.py`). The earlier runs had unfavourable
+conditions (KAIST already trained, half the training queries, a simplified gate, non-overlapping windows), so the branch
+was re-tested with the final system's detector command (overlapping-window detector, seed 2023, 200 epochs, all 2,069
+training queries):
+
+- Columns (`features/fine_extract.py`): each overlapping 1 s window encoded by M2D-CLAP; its patch tokens averaged over
+  frequency and mapped by the CLAP projection → 7 vectors of about 160 ms, L2-normalised.
+- Arm A (`C160`): the centre column of every window replaces the 1 s vector as the detector input.
+- Arm B (`detector/fine160_branch.py`): per-column gate w_j = sigmoid(MLP([f_j; c; q])) with f_j the column, c the window's
+  1 s vector, q the text vector; g = mean_j w_j (W_v f_j + p_j); the window vector becomes c + W_p g with W_p
+  zero-initialised, so epoch 0 equals the plain detector. Variants: hidden 128 (`F160g`), 64 (`F160h64`), 256
+  (`F160h256`), softmax scoring instead of the gate (`F160soft`). `F160n3` (7 columns pooled to 3) and `F160ctx` (the
+  neighbouring windows' columns too) were deferred after the system-level result and not run.
+- Self-check: the plain command and the branch switched off (`strip`) give identical epoch 1–2 metrics and validation
+  predictions.
+- Detector level: first hits, R1@0.5, top-10, short events (all references ≤ 3 s) and boundary errors, compared with the
+  range of the plain detector over three seeds (2023, 42, 17). Best arm B by first hits, then top-10.
+- System level, for A and the best B: `add` (its 10 candidates added to the final pool as a fourth source) and `rep` (it
+  replaces the overlapping-window detector's candidates); 12 re-ranker seeds each, paired with `RRM_noW`. Replication
+  with two more detector seeds only for an arm that passes the rule.
+- Non-overlapping host (`reranker/fine160_nov.py`, fixed before the run): the same branch (gate, hidden 128) on the
+  KAIST-recipe detector (1 s windows, 1 s hop, exp G1). Self-check as above. Go to the system level only if the
+  detector's first hits rise by at least 6.
