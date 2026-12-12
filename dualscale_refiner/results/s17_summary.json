@@ -1,0 +1,320 @@
+{
+  "seed": 17,
+  "seconds": 151.3,
+  "trainable_params": 577285,
+  "val_best": {
+    "epoch": 9,
+    "metrics": {
+      "n": 352,
+      "first": 138,
+      "r1": 39.2,
+      "top10": 252,
+      "pool_cover": 261,
+      "mAP": 35.2,
+      "r1_05": 52.84
+    },
+    "stats": {
+      "shift_pct": {
+        "-2": 2.93,
+        "-1": 17.63,
+        "0": 58.4,
+        "1": 18.37,
+        "2": 2.67
+      },
+      "orange_moved_pct": 66.39,
+      "green_moved_pct": 60.01
+    },
+    "val_loss": 1.3346
+  },
+  "test_res": {
+    "test_loss": 1.3725,
+    "stats": {
+      "shift_pct": {
+        "-2": 2.88,
+        "-1": 17.88,
+        "0": 59.53,
+        "1": 17.53,
+        "2": 2.17
+      },
+      "orange_moved_pct": 66.22,
+      "green_moved_pct": 57.14
+    },
+    "rule_G_raw": {
+      "metrics": {
+        "n": 1347,
+        "first": 494,
+        "r1": 36.67,
+        "top10": 852,
+        "pool_cover": 892,
+        "mAP": 31.22,
+        "r1_05": 51.0
+      },
+      "extra": {
+        "short_le5s": {
+          "r1_pct": 7.01,
+          "oracle10_pct": 25.32
+        },
+        "long_gt5s": {
+          "r1_pct": 19.53,
+          "oracle10_pct": 50.19
+        }
+      },
+      "flips": {
+        "gained": 77,
+        "lost": 29,
+        "net": 48
+      }
+    },
+    "rule_G_dedup": {
+      "metrics": {
+        "n": 1347,
+        "first": 494,
+        "r1": 36.67,
+        "top10": 855,
+        "pool_cover": 892,
+        "mAP": 31.92,
+        "r1_05": 51.0
+      },
+      "extra": {
+        "short_le5s": {
+          "r1_pct": 7.01,
+          "oracle10_pct": 26.14
+        },
+        "long_gt5s": {
+          "r1_pct": 19.53,
+          "oracle10_pct": 51.24
+        }
+      }
+    },
+    "rule_K": {
+      "metrics": {
+        "n": 1347,
+        "first": 481,
+        "r1": 35.71,
+        "top10": 791,
+        "pool_cover": 791,
+        "mAP": 29.54,
+        "r1_05": 49.29
+      }
+    },
+    "rr_1a_orig_scores": {
+      "first": 555,
+      "r1": 41.2,
+      "top10": 872,
+      "pool_cover": 892,
+      "mAP": 33.5
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "tr_loss": 1.5051,
+      "val_loss": 1.4524,
+      "val_soft": {
+        "n": 352,
+        "first": 127,
+        "r1": 36.08,
+        "top10": 239,
+        "pool_cover": 247,
+        "mAP": 32.95,
+        "r1_05": 53.69
+      }
+    },
+    {
+      "epoch": 2,
+      "tr_loss": 1.3375,
+      "val_loss": 1.3963,
+      "val_soft": {
+        "n": 352,
+        "first": 128,
+        "r1": 36.36,
+        "top10": 241,
+        "pool_cover": 250,
+        "mAP": 33.12,
+        "r1_05": 53.41
+      }
+    },
+    {
+      "epoch": 3,
+      "tr_loss": 1.2849,
+      "val_loss": 1.3809,
+      "val_soft": {
+        "n": 352,
+        "first": 129,
+        "r1": 36.65,
+        "top10": 244,
+        "pool_cover": 253,
+        "mAP": 34.26,
+        "r1_05": 52.84
+      }
+    },
+    {
+      "epoch": 4,
+      "tr_loss": 1.2331,
+      "val_loss": 1.3608,
+      "val_soft": {
+        "n": 352,
+        "first": 133,
+        "r1": 37.78,
+        "top10": 246,
+        "pool_cover": 256,
+        "mAP": 34.35,
+        "r1_05": 53.12
+      }
+    },
+    {
+      "epoch": 5,
+      "tr_loss": 1.1817,
+      "val_loss": 1.3565,
+      "val_soft": {
+        "n": 352,
+        "first": 133,
+        "r1": 37.78,
+        "top10": 242,
+        "pool_cover": 252,
+        "mAP": 34.29,
+        "r1_05": 52.56
+      }
+    },
+    {
+      "epoch": 6,
+      "tr_loss": 1.1573,
+      "val_loss": 1.3301,
+      "val_soft": {
+        "n": 352,
+        "first": 133,
+        "r1": 37.78,
+        "top10": 248,
+        "pool_cover": 255,
+        "mAP": 34.88,
+        "r1_05": 52.27
+      }
+    },
+    {
+      "epoch": 7,
+      "tr_loss": 1.1247,
+      "val_loss": 1.3435,
+      "val_soft": {
+        "n": 352,
+        "first": 132,
+        "r1": 37.5,
+        "top10": 252,
+        "pool_cover": 260,
+        "mAP": 34.17,
+        "r1_05": 53.69
+      }
+    },
+    {
+      "epoch": 8,
+      "tr_loss": 1.0912,
+      "val_loss": 1.3375,
+      "val_soft": {
+        "n": 352,
+        "first": 135,
+        "r1": 38.35,
+        "top10": 249,
+        "pool_cover": 257,
+        "mAP": 34.82,
+        "r1_05": 53.41
+      }
+    },
+    {
+      "epoch": 9,
+      "tr_loss": 1.0645,
+      "val_loss": 1.3346,
+      "val_soft": {
+        "n": 352,
+        "first": 138,
+        "r1": 39.2,
+        "top10": 252,
+        "pool_cover": 261,
+        "mAP": 35.2,
+        "r1_05": 52.84
+      }
+    },
+    {
+      "epoch": 10,
+      "tr_loss": 1.0262,
+      "val_loss": 1.3502,
+      "val_soft": {
+        "n": 352,
+        "first": 134,
+        "r1": 38.07,
+        "top10": 250,
+        "pool_cover": 260,
+        "mAP": 34.82,
+        "r1_05": 53.12
+      }
+    },
+    {
+      "epoch": 11,
+      "tr_loss": 1.0172,
+      "val_loss": 1.3632,
+      "val_soft": {
+        "n": 352,
+        "first": 131,
+        "r1": 37.22,
+        "top10": 251,
+        "pool_cover": 259,
+        "mAP": 34.79,
+        "r1_05": 53.12
+      }
+    },
+    {
+      "epoch": 12,
+      "tr_loss": 0.9765,
+      "val_loss": 1.3653,
+      "val_soft": {
+        "n": 352,
+        "first": 133,
+        "r1": 37.78,
+        "top10": 251,
+        "pool_cover": 260,
+        "mAP": 35.18,
+        "r1_05": 52.84
+      }
+    },
+    {
+      "epoch": 13,
+      "tr_loss": 0.9463,
+      "val_loss": 1.3762,
+      "val_soft": {
+        "n": 352,
+        "first": 130,
+        "r1": 36.93,
+        "top10": 251,
+        "pool_cover": 261,
+        "mAP": 34.98,
+        "r1_05": 53.41
+      }
+    },
+    {
+      "epoch": 14,
+      "tr_loss": 0.9224,
+      "val_loss": 1.3925,
+      "val_soft": {
+        "n": 352,
+        "first": 131,
+        "r1": 37.22,
+        "top10": 249,
+        "pool_cover": 259,
+        "mAP": 34.75,
+        "r1_05": 53.12
+      }
+    },
+    {
+      "epoch": 15,
+      "tr_loss": 0.899,
+      "val_loss": 1.4142,
+      "val_soft": {
+        "n": 352,
+        "first": 136,
+        "r1": 38.64,
+        "top10": 249,
+        "pool_cover": 257,
+        "mAP": 35.35,
+        "r1_05": 53.12
+      }
+    }
+  ]
+}
