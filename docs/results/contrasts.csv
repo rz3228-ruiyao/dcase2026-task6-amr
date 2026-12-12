@@ -1,0 +1,157 @@
+split,queries,configuration,reference,r1_07_delta_pp,ci95_lower_pp,ci95_upper_pp
+validation,341,Refinement,Raw scores,1.85728250,0.33125140,3.52925961
+validation,341,Gate,Raw scores,-0.68426197,-2.94660704,1.67677808
+validation,341,Gate + refinement,Gate,2.10980775,0.51098706,3.83644563
+validation,341,Gate + refinement,Refinement,-0.43173672,-2.67641248,1.90428885
+validation,341,Re-ranking,Raw scores,8.78950798,4.72132239,12.91931176
+validation,341,Refinement + re-ranking,Refinement,7.50244379,3.69833064,11.37726549
+validation,341,Gate + re-ranking,Gate,9.22124471,5.64183374,12.98508471
+validation,341,Gate + refinement + re-ranking,Gate + refinement,7.70609319,4.06285483,11.44844431
+validation,341,Refinement + re-ranking,Re-ranking,0.57021831,-0.67341913,1.85760874
+validation,341,Gate + re-ranking,Re-ranking,-0.25252525,-1.41618789,0.87464669
+validation,341,Gate + refinement + re-ranking,Gate + re-ranking,0.59465624,-0.52795017,1.80391426
+validation,341,Gate + refinement + re-ranking,Refinement + re-ranking,-0.22808732,-1.21532654,0.73141532
+validation,341,Refinement + re-ranking,Gate + re-ranking,0.82274356,-0.54482571,2.24201974
+validation,341,Gate + refinement + re-ranking,Re-ranking,0.34213099,-1.31665760,2.01877055
+validation,341,Gate + refinement,Raw scores,1.42554578,-1.62543280,4.50492639
+validation,341,Refinement,Gate,2.54154448,0.11139612,5.01683502
+validation_short,66,Refinement,Raw scores,4.71380471,-2.81923715,12.72447659
+validation_short,66,Gate,Raw scores,1.01010101,-3.58974359,6.15384615
+validation_short,66,Gate + refinement,Gate,4.04040404,-3.40909091,11.92350746
+validation_short,66,Gate + refinement,Refinement,0.33670034,-4.08508079,5.33509700
+validation_short,66,Re-ranking,Raw scores,5.76599327,-3.19865320,15.00106838
+validation_short,66,Refinement + re-ranking,Refinement,4.71380471,-3.51362894,13.34175084
+validation_short,66,Gate + re-ranking,Gate,4.46127946,-3.92452420,12.87896324
+validation_short,66,Gate + refinement + re-ranking,Gate + refinement,4.16666667,-4.56398810,12.89409806
+validation_short,66,Refinement + re-ranking,Re-ranking,3.66161616,0.29461279,7.61924939
+validation_short,66,Gate + re-ranking,Re-ranking,-0.29461279,-3.26091749,2.58772176
+validation_short,66,Gate + refinement + re-ranking,Gate + re-ranking,3.74579125,0.83324315,7.20507112
+validation_short,66,Gate + refinement + re-ranking,Refinement + re-ranking,-0.21043771,-2.65344540,2.22243266
+validation_short,66,Refinement + re-ranking,Gate + re-ranking,3.95622896,0.40836496,7.82913885
+validation_short,66,Gate + refinement + re-ranking,Re-ranking,3.45117845,-1.17217740,8.46153846
+validation_short,66,Gate + refinement,Raw scores,5.05050505,-3.92174370,14.77312740
+validation_short,66,Refinement,Gate,3.70370370,-4.57542276,12.43391331
+devtest,1347,Refinement,Raw scores,0.59597459,-0.18152228,1.36561339
+devtest,1347,Gate,Raw scores,0.91561495,-0.23033101,2.04591442
+devtest,1347,Gate + refinement,Gate,0.56091726,-0.23782766,1.35621008
+devtest,1347,Gate + refinement,Refinement,0.88055762,-0.24950262,2.03410413
+devtest,1347,Re-ranking,Raw scores,6.65883032,5.05710654,8.26515401
+devtest,1347,Refinement + re-ranking,Refinement,6.91454260,5.26350276,8.58532322
+devtest,1347,Gate + re-ranking,Gate,5.85457395,4.24301592,7.48722737
+devtest,1347,Gate + refinement + re-ranking,Gate + refinement,6.05666914,4.35350494,7.80175247
+devtest,1347,Refinement + re-ranking,Re-ranking,0.85168688,0.22722051,1.45819061
+devtest,1347,Gate + re-ranking,Re-ranking,0.11135857,-0.39365908,0.62780143
+devtest,1347,Gate + refinement + re-ranking,Gate + re-ranking,0.76301246,0.08791946,1.44682389
+devtest,1347,Gate + refinement + re-ranking,Refinement + re-ranking,0.02268415,-0.44571700,0.51666526
+devtest,1347,Refinement + re-ranking,Gate + re-ranking,0.74032830,-0.01857496,1.51440949
+devtest,1347,Gate + refinement + re-ranking,Re-ranking,0.87437103,0.12334026,1.66005813
+devtest,1347,Gate + refinement,Raw scores,1.47653221,0.07489252,2.85187406
+devtest,1347,Refinement,Gate,-0.31964035,-1.67426663,1.03717371
+devtest,1347,KAIST re-rank,KAIST original,6.53303638,4.56642496,8.45202926
+devtest,1347,KAIST refine in original order,KAIST original,2.46226182,1.27257724,3.65989874
+devtest,1347,KAIST refine keeping learned scores,KAIST re-rank,0.91561495,0.00611834,1.81405896
+devtest,1347,KAIST refine and rescore with frozen ranker,KAIST re-rank,0.95892106,0.05492522,1.89981369
+devtest,1347,KAIST refine and retrain ranker,KAIST re-rank,0.90942836,-0.08643101,1.94794869
+devtest,1347,KAIST refine and rescore with frozen ranker,KAIST refine keeping learned scores,0.04330611,-0.43323968,0.53630740
+devtest,1347,KAIST refine and retrain ranker,KAIST refine and rescore with frozen ranker,-0.04949270,-0.50641691,0.39923909
+devtest,1347,Gated extra detector alone,Extra detector alone,0.59391240,-0.84388949,2.08337035
+devtest,1347,Re-ranking,KAIST re-rank,0.79394539,0.09060572,1.52470389
+devtest,1347,Refinement + re-ranking,KAIST refine and retrain ranker,0.73620391,0.07647217,1.39395506
+devtest,1347,Gate + refinement + re-ranking,KAIST refine and retrain ranker,0.75888806,0.13621754,1.41296495
+devtest,1347,Gate + re-ranking,KAIST re-rank,0.90530397,0.17925666,1.66790309
+devtest,1347,Refinement + re-ranking,KAIST original,8.17866865,6.21490367,10.07628319
+devtest,1347,Gate + re-ranking,KAIST original,7.43834034,5.54324989,9.31095911
+devtest,1347,Gate + refinement + re-ranking,KAIST original,8.20135280,6.16418990,10.16829283
+devtest_short,366,Refinement,Raw scores,0.14420158,-1.88458025,2.21089997
+devtest_short,366,Gate,Raw scores,0.72859745,-1.05270101,2.59259259
+devtest_short,366,Gate + refinement,Gate,-0.46296296,-2.47337808,1.57313909
+devtest_short,366,Gate + refinement,Refinement,0.12143291,-1.76102454,1.97990534
+devtest_short,366,Re-ranking,Raw scores,4.72070431,1.91384123,7.58553045
+devtest_short,366,Refinement + re-ranking,Refinement,5.76806315,2.84605174,8.69029204
+devtest_short,366,Gate + re-ranking,Gate,3.93139041,1.34910192,6.55855494
+devtest_short,366,Gate + refinement + re-ranking,Gate + refinement,5.61627201,2.54601917,8.57998715
+devtest_short,366,Refinement + re-ranking,Re-ranking,1.19156041,-0.41497815,2.68770635
+devtest_short,366,Gate + re-ranking,Re-ranking,-0.06071645,-0.89874801,0.78923349
+devtest_short,366,Gate + refinement + re-ranking,Gate + re-ranking,1.22191864,-0.46693699,2.77777778
+devtest_short,366,Gate + refinement + re-ranking,Refinement + re-ranking,-0.03035823,-1.07863590,1.01081924
+devtest_short,366,Refinement + re-ranking,Gate + re-ranking,1.25227687,-0.53055949,2.98923289
+devtest_short,366,Gate + refinement + re-ranking,Re-ranking,1.16120219,-0.64065789,2.84542669
+devtest_short,366,Gate + refinement,Raw scores,0.26563449,-2.69815559,3.21955665
+devtest_short,366,Refinement,Gate,-0.58439587,-3.04508150,1.89064539
+devtest_short,366,KAIST re-rank,KAIST original,5.05464481,1.94145995,8.26192991
+devtest_short,366,KAIST refine in original order,KAIST original,1.32058288,-1.61113854,4.33606644
+devtest_short,366,KAIST refine keeping learned scores,KAIST re-rank,-0.70582878,-3.20017164,1.66222678
+devtest_short,366,KAIST refine and rescore with frozen ranker,KAIST re-rank,0.22768670,-2.05997537,2.46743368
+devtest_short,366,KAIST refine and retrain ranker,KAIST re-rank,0.84244080,-1.59359505,3.20872217
+devtest_short,366,KAIST refine and rescore with frozen ranker,KAIST refine keeping learned scores,0.93351548,-0.22646470,2.18954306
+devtest_short,366,KAIST refine and retrain ranker,KAIST refine and rescore with frozen ranker,0.61475410,-0.11353315,1.36239782
+devtest_short,366,Gated extra detector alone,Extra detector alone,1.18397086,-1.53153153,3.90554042
+devtest_short,366,Re-ranking,KAIST re-rank,0.57680631,-0.60560302,1.82227483
+devtest_short,366,Refinement + re-ranking,KAIST refine and retrain ranker,0.92592593,-0.54146961,2.38445763
+devtest_short,366,Gate + refinement + re-ranking,KAIST refine and retrain ranker,0.89556770,-0.67394576,2.40900318
+devtest_short,366,Gate + re-ranking,KAIST re-rank,0.51608986,-0.91870686,1.97708946
+devtest_short,366,Refinement + re-ranking,KAIST original,6.82301154,3.53600177,10.32417258
+devtest_short,366,Gate + re-ranking,KAIST original,5.57073467,2.62918319,8.68285791
+devtest_short,366,Gate + refinement + re-ranking,KAIST original,6.79265331,3.36910105,10.41671372
+devtest_audio,1333,Refinement,Raw scores,0.60223389,-0.15404512,1.36882583
+devtest_audio,1333,Gate,Raw scores,0.92523131,-0.26582804,2.09141218
+devtest_audio,1333,Gate + refinement,Gate,0.56680837,-0.22918864,1.38992511
+devtest_audio,1333,Gate + refinement,Refinement,0.88980578,-0.28360528,2.06093909
+devtest_audio,1333,Re-ranking,Raw scores,6.72876552,5.10837290,8.41249456
+devtest_audio,1333,Refinement + re-ranking,Refinement,6.98716346,5.34094987,8.64834323
+devtest_audio,1333,Gate + re-ranking,Gate,5.91606235,4.30046045,7.56361065
+devtest_audio,1333,Gate + refinement + re-ranking,Gate + refinement,6.12028007,4.39900772,7.84426102
+devtest_audio,1333,Refinement + re-ranking,Re-ranking,0.86063182,0.21570190,1.49228686
+devtest_audio,1333,Gate + re-ranking,Re-ranking,0.11252813,-0.40942425,0.62277043
+devtest_audio,1333,Gate + refinement + re-ranking,Gate + re-ranking,0.77102609,0.07965143,1.46764863
+devtest_audio,1333,Gate + refinement + re-ranking,Refinement + re-ranking,0.02292240,-0.47272769,0.49331791
+devtest_audio,1333,Refinement + re-ranking,Gate + re-ranking,0.74810369,-0.03528493,1.56396161
+devtest_audio,1333,Gate + refinement + re-ranking,Re-ranking,0.88355422,0.08040707,1.64687669
+devtest_audio,1333,Gate + refinement,Raw scores,1.49203968,0.05129181,2.89005036
+devtest_audio,1333,Refinement,Gate,-0.32299742,-1.69048809,1.10190214
+devtest_audio,1333,KAIST re-rank,KAIST original,6.60165041,4.63731489,8.56997656
+devtest_audio,1333,KAIST refine in original order,KAIST original,2.48812203,1.27195059,3.71865249
+devtest_audio,1333,KAIST refine keeping learned scores,KAIST re-rank,0.92523131,0.01867203,1.85405114
+devtest_audio,1333,KAIST refine and rescore with frozen ranker,KAIST re-rank,0.96899225,0.05571447,1.90937353
+devtest_audio,1333,KAIST refine and retrain ranker,KAIST re-rank,0.91897974,-0.07996416,1.93384553
+devtest_audio,1333,KAIST refine and rescore with frozen ranker,KAIST refine keeping learned scores,0.04376094,-0.43630834,0.54335308
+devtest_audio,1333,KAIST refine and retrain ranker,KAIST refine and rescore with frozen ranker,-0.05001250,-0.52205042,0.41332644
+devtest_audio,1333,Gated extra detector alone,Extra detector alone,0.60015004,-0.85983508,2.10220691
+devtest_audio,1333,Re-ranking,KAIST re-rank,0.80228390,0.12685644,1.53396051
+devtest_audio,1333,Refinement + re-ranking,KAIST refine and retrain ranker,0.74393598,0.07135288,1.41758880
+devtest_audio,1333,Gate + refinement + re-ranking,KAIST refine and retrain ranker,0.76685838,0.10667145,1.43752795
+devtest_audio,1333,Gate + re-ranking,KAIST re-rank,0.91481204,0.20905237,1.66583491
+devtest_audio,1333,Refinement + re-ranking,KAIST original,8.26456614,6.30825676,10.29982915
+devtest_audio,1333,Gate + re-ranking,KAIST original,7.51646245,5.64171799,9.49868264
+devtest_audio,1333,Gate + refinement + re-ranking,KAIST original,8.28748854,6.25441102,10.40315159
+devtest_audio_short,364,Refinement,Raw scores,0.14499389,-1.88011105,2.23598058
+devtest_audio_short,364,Gate,Raw scores,0.73260073,-1.09589041,2.58554246
+devtest_audio_short,364,Gate + refinement,Gate,-0.46550672,-2.45460142,1.57684045
+devtest_audio_short,364,Gate + refinement,Refinement,0.12210012,-1.73142843,1.96920065
+devtest_audio_short,364,Re-ranking,Raw scores,4.74664225,1.84165644,7.64840579
+devtest_audio_short,364,Refinement + re-ranking,Refinement,5.79975580,2.91921767,8.75787903
+devtest_audio_short,364,Gate + re-ranking,Gate,3.95299145,1.40023914,6.58687692
+devtest_audio_short,364,Gate + refinement + re-ranking,Gate + refinement,5.64713065,2.62388376,8.63965931
+devtest_audio_short,364,Refinement + re-ranking,Re-ranking,1.19810745,-0.43090182,2.75417884
+devtest_audio_short,364,Gate + re-ranking,Re-ranking,-0.06105006,-0.89701072,0.77935748
+devtest_audio_short,364,Gate + refinement + re-ranking,Gate + re-ranking,1.22863248,-0.51071347,2.77777778
+devtest_audio_short,364,Gate + refinement + re-ranking,Refinement + re-ranking,-0.03052503,-1.05541264,1.00157136
+devtest_audio_short,364,Refinement + re-ranking,Gate + re-ranking,1.25915751,-0.50980533,2.98497445
+devtest_audio_short,364,Gate + refinement + re-ranking,Re-ranking,1.16758242,-0.70187650,2.83399619
+devtest_audio_short,364,Gate + refinement,Raw scores,0.26709402,-2.62911112,3.22366299
+devtest_audio_short,364,Refinement,Gate,-0.58760684,-3.01057410,1.91129304
+devtest_audio_short,364,KAIST re-rank,KAIST original,5.08241758,1.91440653,8.28733861
+devtest_audio_short,364,KAIST refine in original order,KAIST original,1.32783883,-1.66709292,4.26750477
+devtest_audio_short,364,KAIST refine keeping learned scores,KAIST re-rank,-0.70970696,-3.38101077,1.73932545
+devtest_audio_short,364,KAIST refine and rescore with frozen ranker,KAIST re-rank,0.22893773,-2.21190914,2.52810224
+devtest_audio_short,364,KAIST refine and retrain ranker,KAIST re-rank,0.84706960,-1.74581006,3.25999566
+devtest_audio_short,364,KAIST refine and rescore with frozen ranker,KAIST refine keeping learned scores,0.93864469,-0.20384623,2.21907460
+devtest_audio_short,364,KAIST refine and retrain ranker,KAIST refine and rescore with frozen ranker,0.61813187,-0.13850416,1.37741513
+devtest_audio_short,364,Gated extra detector alone,Extra detector alone,1.19047619,-1.56268034,3.95331750
+devtest_audio_short,364,Re-ranking,KAIST re-rank,0.57997558,-0.60977880,1.83926438
+devtest_audio_short,364,Refinement + re-ranking,KAIST refine and retrain ranker,0.93101343,-0.55397333,2.40907663
+devtest_audio_short,364,Gate + refinement + re-ranking,KAIST refine and retrain ranker,0.90048840,-0.66514085,2.45061884
+devtest_audio_short,364,Gate + re-ranking,KAIST re-rank,0.51892552,-0.91603721,2.01953339
+devtest_audio_short,364,Refinement + re-ranking,KAIST original,6.86050061,3.42511983,10.36515318
+devtest_audio_short,364,Gate + re-ranking,KAIST original,5.60134310,2.55349792,8.73154215
+devtest_audio_short,364,Gate + refinement + re-ranking,KAIST original,6.82997558,3.29365954,10.42448992

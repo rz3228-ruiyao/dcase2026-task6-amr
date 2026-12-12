@@ -1,5 +1,7 @@
 # `dualscale_refiner`: Pure-160ms Dual-Scale Boundary Contrast Refiner (`±0.5 s & ±1.2 s`)
 
+> 这里保留独立的三种子实验和原始结果。报告使用本地统一特征与配对种子，见[完整系统与消融结果](../docs/RESULTS.md)和[联合实验说明](../refiner_study/README.md)。两套实验的基线和特征缓存不同，请在各自的实验内比较。
+
 独立插入式后置边界精修模块（**577,285 可训练参数 / 0.58 M**），**不修改 `dcase2026-task6-amr` 任何已有文件或哈希校验**，直接复用本仓库的 `reranker/common.py`、`reranker/final_dedup.py` 与 `upstream/kaist/src/span_utils.py`。
 
 ## 目录内容
@@ -12,6 +14,8 @@
 - `results/`：3-seed 实测结果 `dualscale_3seeds_report.json`
 
 ## 快速运行（在仓库根目录执行）
+
+运行前需在本地准备输入缓存及细粒度音频特征。仅评估时还需要三个模型权重。Git 仓库中只包含脚本和结果摘要。
 
 ```bash
 # 1. 一键复现 3-seed 全量 1,347 测试集指标（约 50 秒）：

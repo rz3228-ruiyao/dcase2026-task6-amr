@@ -6,3 +6,7 @@ reranker/common.py text eol=lf
 reranker/xin.py text eol=lf
 reranker/train.py text eol=crlf
 reranker/frozen_kaist.py text eol=crlf
+refiner_study/*.py text eol=lf
+dualscale_refiner/model.py text eol=crlf
+dualscale_refiner/train_and_eval.py text eol=crlf
+docs/results/*.csv text eol=lf

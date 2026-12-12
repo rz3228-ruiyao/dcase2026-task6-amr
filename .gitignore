@@ -7,3 +7,20 @@ __pycache__/
 *.wav
 *.flac
 .env
+
+# Local environments and editor files
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Local experiment outputs. Keep published aggregate results in Git.
+*.ckpt
+*.safetensors
+*.log
+*.part
+/runs/
+/task6_seedcheck/
+/dualscale_refiner/cache/
+/dualscale_refiner/checkpoints/
