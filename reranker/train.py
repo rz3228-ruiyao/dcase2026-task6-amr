@@ -152,6 +152,7 @@ def main():
     ap.add_argument("--inputs", default=None, help="input name prefix, overrides --feature/--w")
     for flag in ("no-text", "no-set", "no-p", "pointwise", "score-only", "final"):
         ap.add_argument("--" + flag, action="store_true")
+    ap.add_argument("--source-count", type=int, default=None, help="reserve source embeddings for paired candidate subsets")
     args = ap.parse_args()
     out = RUN / "runs" / args.name
     out.mkdir(parents=True, exist_ok=False)
@@ -183,6 +184,9 @@ def main():
         train = [it for it in train if it["vid"] in keep]
         write(out / "train_subset.json", dict(frac=args.train_frac, recordings=sorted(keep), queries=len(train)))
     nsrc = max(2, 1 + max(int(it["source"].max()) for it in train + val))
+    if args.source_count is not None:
+        assert args.source_count >= nsrc
+        nsrc = args.source_count
     model = ReRanker(train[0]["segs"].shape[-1], args.d, args.layers, not args.no_text, not args.no_set,
                      K=train[0]["segs"].shape[-2], nsrc=nsrc,
                      E=train[0]["extra"].shape[-1] if "extra" in train[0] else 0).to(device)

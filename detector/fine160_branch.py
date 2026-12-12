@@ -130,9 +130,15 @@ class FineModel(nn.Module):
         super().__init__()
         self.inner, self.c = inner, c
         if c["kind"] != "strip":
+            # Initialize the CPU-only branch without reseeding the CUDA generator.
+            cpu_before = torch.get_rng_state()
+            device_before = torch.cuda.get_rng_state() if torch.cuda.is_initialized() else None
             with torch.random.fork_rng(devices=[]):
-                torch.manual_seed(62026)
+                torch.random.default_generator.manual_seed(62026)
                 self.branch = Branch(c)
+            assert torch.equal(torch.get_rng_state(), cpu_before)
+            if device_before is not None:
+                assert torch.equal(torch.cuda.get_rng_state(), device_before)
 
     @property
     def native(self):

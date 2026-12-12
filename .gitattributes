@@ -1,1 +1,8 @@
 *.sha256 text eol=lf
+# Frozen evaluation receipts hash the working-copy bytes of these scripts.
+devtest/*.py text eol=lf
+reranker/build.py text eol=lf
+reranker/common.py text eol=lf
+reranker/xin.py text eol=lf
+reranker/train.py text eol=crlf
+reranker/frozen_kaist.py text eol=crlf

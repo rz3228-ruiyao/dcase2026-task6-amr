@@ -5,6 +5,123 @@ CS-GY 6933 Machine Listening, final project. Team: Xiaoyi Xu, Ruiyao Zhang, Haos
 Given a long recording (1–5 min) and a text query, the system returns up to ten time intervals ranked by relevance.
 The official metric is R1@0.7: the share of queries whose top interval has IoU ≥ 0.7 with a reference interval.
 
+## Current pipeline
+
+The selected system **C3** makes two changes. First, a text-conditioned gate fuses seven fine
+features (about 160 ms apart) into each 1 s window of the additional detector, with a 0.5 s hop.
+Second, a learned re-ranker scores the joint pool of KAIST and gated detector proposals.
+
+Use the **frozen, released KAIST System 3 encoder** for every candidate. Its 1 Hz memory is read once per
+query from the official-model export. Four 256-dimensional vectors summarize the interval, its left and
+right boundaries, and the surrounding audio. The extra detector supplies ten intervals and their scores
+with source ID 2. KAIST's refined slots and saliency proposals retain IDs 0 and 1. No fold models or
+additional memory encoders are trained.
+
+The learned re-ranker combines region features, query tokens, source embeddings, five interval and
+confidence features, and six semantic and novelty features. It predicts candidate IoU with pointwise
+binary cross-entropy on soft targets. Rank by score, discard exact interval duplicates, then take up to ten.
+
+### Frozen development-test results
+
+The full CASTELLA development-test split contains 1,347 queries from 566 recordings. All systems use
+the original KAIST ranking G for the 14 queries with missing audio. The common-audio column excludes
+those queries. Each row averages the metrics of the indicated runs. All metrics are percentages.
+
+| ID | Proposals and ranking | Runs | R1@0.7 | R1@0.7 common audio | R10@0.7 | mAP |
+|---|---|---:|---:|---:|---:|---:|
+| A0 | KAIST, original G | 1 | 33.04 | 33.01 | 60.88 | 28.88 |
+| A1 | KAIST, learned ranking | 12 | 39.57 | 39.61 | 62.15 | 31.18 |
+| B0 | R alone, native | 3 | 32.62 | 32.58 | 56.74 | 27.83 |
+| B1 | RG alone, native | 3 | 33.21 | 33.18 | 57.96 | 28.52 |
+| C0 | KAIST + R, raw scores | 3 | 33.70 | 33.68 | 65.92 | 30.78 |
+| C1 | KAIST + R, learned ranking | 36 | 40.36 | 40.41 | 67.36 | 31.63 |
+| C2 | KAIST + RG, raw scores | 3 | 34.62 | 34.61 | 65.92 | 31.30 |
+| C3 | KAIST + RG, learned ranking | 36 | 40.47 | 40.52 | 67.21 | 31.95 |
+
+R and RG share the same overlapping window grid. Only RG uses the gate. Relative to A0, C3
+improved R1@0.7 by 7.44 percentage points (95% interval 5.54 to 9.31). On the same KAIST pool,
+re-ranking alone improved it by 6.53 points (A1 minus A0). The gate's incremental effect after
+re-ranking was uncertain at +0.11 points (C3 minus C1, 95% interval −0.39 to 0.63).
+Intervals use 5,000 paired recording-level bootstrap samples with the checkpoints held fixed.
+
+The [evaluation driver](devtest/run.ps1) runs Check, Infer and Score as separate phases.
+Check reproduced the validation outputs of 6 detectors and 84 re-rankers. Infer sealed all 97
+prediction files before Score read the reference labels. Replaying these scripts requires the
+original experiment workspace and frozen artifacts described by [the path definitions](devtest/protocol.py).
+Checkpoints, audio and per-query outputs are external to this repository.
+
+### Paired validation study
+
+| Detector candidates | Hop for 1 s windows | 160 ms gate | Six features | Fits |
+|---|---:|---|---|---:|
+| K | 1 s | off | included | 36 |
+| KG | 1 s | on | included | 36 |
+| R | 0.5 s | off | included | 36 |
+| RG | 0.5 s | on | included | 36 |
+| R0 | 0.5 s | off | zeroed | 36 |
+
+Each condition pairs detector seeds 2023, 42 and 17 with the same twelve ranking seeds
+(2023, 42, 17, 7, 99, 123, 11, 13, 19, 29, 31, 37). The gate has a fixed CPU initialization
+that preserves the detector's CPU and GPU RNG streams. Only the six scalar inputs differ between R and R0.
+The gate effect is KG minus K and RG minus R. Their difference estimates the interaction. The six-feature
+contrast R minus R0 applies to the ungated overlapping detector only.
+
+Use the common 2,069 training queries and 341 validation queries. Training proposals are in-sample for the
+added detector. The validation recordings are disjoint from training. Select the earliest epoch maximizing
+validation R1@0.7 over 200 detector epochs and 20 ranking epochs. Report paired changes by detector seed,
+including 42 and 17 separately from the exploratory 2023 run. Recording bootstrap intervals condition on
+the selected checkpoints. These are development comparisons. No development-test runs are part of this study.
+
+### KAIST-only comparisons
+
+After the 180 detector-based fits, the same 12 ranking seeds are used for 12 conditions on the
+original KAIST candidates alone (144 additional fits). All use the same 2,069 / 341 queries.
+The full control uses four regions, six extra features, both KAIST sources and pointwise IoU training.
+Each remaining row changes one factor relative to that control.
+
+| Factor | Alternatives |
+|---|---|
+| Loss | Listwise cross-entropy |
+| Six features | Zeroed |
+| Attention | Remove candidate self-attention or text cross-attention separately |
+| Regions | Mask all regions except the interior |
+| Audio features | M2D-CLAP alone or concatenated with frozen memory |
+| Boundary half-width | 1 or 4 seconds instead of 2 |
+| Candidate sources | Decoder only or saliency only |
+
+Run `reranker/kaist_ablation.py` with the output directory containing the KA_K2023 train and
+validation inputs. It discards all detector entries before constructing the nine distinct input pairs.
+Loss and attention variants reuse the full control input. Use `--source-count 3` to keep the source
+embedding table identical in size to the detector study. Source 2 is unused in these 144 fits.
+Evaluate coverage alongside ranking for the two source restrictions. Only the full KAIST-only control
+was used for the A1 development-test row above.
+
+### Running one current condition
+
+Set DCASE_ROOT to a working data tree with the released encoder archives, the original memory_w2.0
+train and validation inputs, M2D-CLAP features, and the selected detector's sealed native JSONL exports.
+From the repository root in MLenv, for example, the overlapping detector with seed 2023 uses the following
+commands. The cache directory is a legacy path for detector proposals. The builder reads no fold caches.
+
+```powershell
+$run = Join-Path $env:DCASE_ROOT "runs/rerank_v2"
+python -B -X utf8 reranker/frozen_kaist.py --det RM2023 --cache "$run/xfit/cache" --out $run
+python -B -X utf8 reranker/train.py --name KA_RM2023_s2023 --inputs KA_RM2023 --seed 2023 --pointwise --epochs 20
+```
+
+The builder checks the official archive and native proposal hashes. It also creates KA_no6_RM2023
+for the paired ablation. The trainer saves raw scores before exact de-duplication. Use the same candidate
+order for tied scores throughout evaluation.
+
+## Historical experiments
+
+The v1 pipeline, figures and scores below describe earlier experiments. They do not establish the effects
+of any component in the current frozen-memory study. Earlier gated detector runs reset the CUDA seed
+during branch initialization, so their seed comparisons are superseded.
+
+<details>
+<summary>Archived v1 methods, data release and commands</summary>
+
 We start from **KAIST System 3** (frozen released weights; M2D-CLAP features, text-to-audio cross-attention, BiMamba
 encoder, DETR slots with cascade refinement, plus saliency proposals) and change two things:
 
@@ -185,3 +302,5 @@ both default to the Python running the queue.
    `analysis/fine160_nov_detectors.json`).
 
 Each re-ranker run takes about 45 s on one GPU; the whole ablation set (14 systems × 12 seeds) about 2–3 hours.
+
+</details>

@@ -1,5 +1,7 @@
 # Experimental design
 
+> Archived v1 study. See the [current frozen KAIST protocol](../README.md#current-pipeline) for the paired validation design. The v1 scores below belong to the earlier pipeline.
+
 Everything below is decided on the development-validation split only. The development-test split is scored only for a
 locked configuration (see RESULTS.md for how often and with which systems).
 

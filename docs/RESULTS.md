@@ -1,5 +1,7 @@
 # Results
 
+> Archived v1 study. See the [current frozen KAIST protocol](../README.md#current-pipeline) for the paired validation design. The v1 scores below belong to the earlier pipeline.
+
 Validation numbers are counts of queries (out of 341 unless stated) averaged over 12 re-ranker seeds; brackets are 95%
 recording-bootstrap intervals of the paired difference. See EXPERIMENTS.md for the protocol and decision rule.
 
