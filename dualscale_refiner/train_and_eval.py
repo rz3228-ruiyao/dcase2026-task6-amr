@@ -466,9 +466,24 @@ def main():
         not (args.skip_existing and (ckpt_dir / f"minimal_dualscale_s{s}.pth").is_file()) for s in seeds
     )
     splits = ("train", "val", "test") if need_train else ("test",)
-    rows_by_split = {sp: prepare_rows(torch.load(cache_dir / f"memory_w2.0_{sp}.pt", weights_only=False))
-                     for sp in splits}
-    txt_maps = {sp: torch.load(cache_dir / f"txt256_{sp}.pt", weights_only=False) for sp in splits}
+    rows_by_split, txt_maps = {}, {}
+    for sp in splits:
+        mem_pt = cache_dir / f"memory_w2.0_{sp}.pt"
+        if not mem_pt.is_file():
+            alt_mem = dcase_root / f"runs/rerank_v2/inputs/memory_w2.0_{sp}.pt"
+            if alt_mem.is_file():
+                mem_pt = alt_mem
+            else:
+                raise FileNotFoundError(f"Missing {mem_pt} (also checked {alt_mem})")
+        txt_pt = cache_dir / f"txt256_{sp}.pt"
+        if not txt_pt.is_file():
+            raise FileNotFoundError(
+                f"Missing {txt_pt}. Build it from memory_w2.0_*.pt and system3_seed2023.pth via:\n"
+                f"  python -B dualscale_refiner/build_txt256.py --kaist-ckpt <path/to/system3_seed2023.pth> "
+                f"--memory-dir {mem_pt.parent} --out-dir {cache_dir}"
+            )
+        rows_by_split[sp] = prepare_rows(torch.load(mem_pt, weights_only=False))
+        txt_maps[sp] = torch.load(txt_pt, weights_only=False)
     vids = {r["vid"] for sp in splits for r in rows_by_split[sp]}
     fine_cache = preload_fine_features(vids, fine_dir)
 
