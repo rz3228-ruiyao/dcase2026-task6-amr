@@ -10,3 +10,6 @@ refiner_study/*.py text eol=lf
 dualscale_refiner/model.py text eol=crlf
 dualscale_refiner/train_and_eval.py text eol=crlf
 docs/results/*.csv text eol=lf
+docs/results/single_detector/*.csv text eol=lf
+docs/results/single_detector/evidence.json text eol=lf
+tools/report_*.py text eol=lf

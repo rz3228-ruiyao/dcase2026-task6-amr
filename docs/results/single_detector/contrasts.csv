@@ -1,0 +1,32 @@
+split,subset,system,reference,queries,gain_pp,low95_pp,high95_pp
+validation,all,1s plain,KAIST,341,3.42130987,-1.01638755,7.90476190
+validation,all,1s gated,KAIST,341,3.61681329,-0.75133376,7.86640952
+validation,all,0.5s plain,KAIST,341,4.49657869,0.10070493,8.85420553
+validation,all,Gate,KAIST,341,6.84261975,2.29876454,11.58558678
+validation,all,Refine,KAIST,341,4.03225806,1.44114343,6.67216318
+validation,all,Rerank,KAIST,341,12.56109482,8.60850681,16.55001857
+validation,all,Gate+Refine,KAIST,341,9.35972630,4.72115642,14.12717165
+validation,all,Gate+Rerank,KAIST,341,11.01335940,6.64856869,15.31573189
+validation,all,Refine+Rerank,KAIST,341,12.78103617,8.71518291,16.81961920
+validation,all,Gate+Refine+Rerank,KAIST,341,12.42261323,8.01038750,16.68263910
+validation,all,Refine narrow,KAIST,341,2.78592375,0.68617418,5.02561922
+validation,all,Refine wide,KAIST,341,3.61681329,1.20799059,6.14797627
+validation,all,Refine 1Hz,KAIST,341,2.68817204,0.25087444,5.26447106
+validation,all,Rerank interior,KAIST,341,10.48387097,6.41758214,14.55030451
+validation,all,Rerank 1s,KAIST,341,12.24340176,8.23064679,16.27932019
+validation,all,Rerank 4s,KAIST,341,11.73020528,7.80646639,15.67461723
+validation,all,1s gated,1s plain,341,0.19550342,-2.83225944,3.22283610
+validation,all,Gate,0.5s plain,341,2.34604106,-0.57803468,5.23076923
+validation,all,0.5s plain,1s plain,341,1.07526882,-2.36721612,4.51488953
+validation,all,Rerank,Rerank 1s,341,0.31769306,-0.59532362,1.24536174
+validation,all,Rerank,Rerank 4s,341,0.83088954,-0.25752701,1.91384515
+validation,all,Rerank interior,Rerank,341,-2.07722385,-4.15518825,0.07166456
+validation,all,Refine 1Hz,Refine,341,-1.34408602,-2.35408832,-0.46428668
+validation,all,Gate+Rerank,Rerank,341,-1.54773542,-5.10377671,1.83149283
+validation,all,Refine+Rerank,Rerank,341,0.21994135,-1.58051306,2.09610759
+validation,all,Gate+Refine+Rerank,Refine+Rerank,341,-0.35842294,-3.29295641,2.50574299
+validation,all,Gate+Refine+Rerank,Gate+Rerank,341,1.40925383,0.21539332,2.72153610
+validation,short,Refine,KAIST,66,7.32323232,-2.99515336,18.13741003
+validation,other,Refine,KAIST,275,3.24242424,1.17271675,5.53675002
+development_test,all,Refine+Rerank,KAIST,1347,7.44246474,5.39949184,9.43674738
+development_test,audio available,Refine+Rerank,KAIST,1333,7.52063016,5.45685506,9.61124871

@@ -6,27 +6,34 @@ Given a 1–5 minute recording and a text query, return up to ten ranked time in
 **R1@0.7** is the percentage of queries for which the first interval overlaps at least one reference
 with temporal intersection over union of 0.7 or higher.
 
-[Results and ablations](docs/RESULTS.md) · [Experimental design](docs/EXPERIMENTS.md) · [Run and verify](refiner_study/README.md) · [Earlier experiments](docs/archive/README.md)
+[Final report results and reproduction](docs/results/single_detector/README.md) · [Validation and test metrics](docs/results/single_detector/summary.csv) · [Paired comparisons](docs/results/single_detector/contrasts.csv)
 
-## Current pipeline
+## Final single-detector study
 
-**Modification 1 improves temporal localization.** It uses the same fine audio resolution at two
-different points. **Modification 2 ranks the resulting candidates.** We evaluated all eight
-combinations of the three switches.
+**KAIST** denotes the released KAIST System 3 checkpoint (seed 2023) with saliency reuse. Each
+experiment uses one detector. Its ten decoder slots and up to ten saliency intervals share one
+candidate pool. Switching to the gated detector replaces both sources together.
 
 | Component | What changes | Implementation |
 |---|---|---|
-| 1.1 Input gating | An extra detector weights seven audio features per 1 s window using the text query. Its 0.5 s hop and ten output slots stay fixed. | [Gate](detector/fine160_branch.py) · [Detector](detector/train_f160.py) |
-| 1.2 Boundary refinement | Two local windows compare the audio inside and outside each KAIST boundary. This step only moves KAIST decoder and saliency intervals. | [Model](dualscale_refiner/model.py) · [Paired training](refiner_study/fit.py) |
-| 2 Candidate re-ranking | A shared model uses the frozen KAIST encoder and four regions per interval. It learns to predict overlap and ranks the merged pool. | [Pool builder](reranker/frozen_kaist.py) · [Re-ranker](reranker/train.py) |
+| Feature gating | Weight seven fine audio features per second using the query and window context. Test 1 s and 0.5 s hops. | [Gate](detector/fine160_branch.py) · [Detector](detector/train_f160.py) |
+| Boundary refinement | Use 0.5 s and 1.2 s of context on each side to adjust intervals from either source. | [Model](dualscale_refiner/model.py) · [Paired training](refiner_study/fit.py) |
+| Reranking | Score each candidate from its current interval, text and acoustic context. Recompute features and retrain the reranker after refinement. | [Features](reranker/xin.py) · [Reranker](reranker/train.py) |
 
-```text
-Frozen KAIST System 3 ──► 1.2 Refine KAIST boundaries ──┐
-                                                        ├─► 2 Re-rank ─► Deduplicate ─► Top 10
-Extra detector with 1.1 input gating ──► 10 intervals ──┘
-```
+We selected **KAIST → refinement → reranking** because it had the highest mean validation
+R1 among eight combinations. Using all three components gave the highest validation mAP
+(38.83%). Scores below are percentages. The 12 runs use the same detector and paired downstream seeds.
 
-## Three predeclared comparisons
+| System | Runs | Validation R1 | Development-test R1 | Development-test R10 | Development-test mAP |
+|---|---:|---:|---:|---:|---:|
+| KAIST | 1 | 34.60 | 33.04 | 60.88 | 28.88 |
+| KAIST with refinement then reranking | 12 | 47.39 | 40.48 | 63.65 | 32.82 |
+
+The gain was **7.44 percentage points** (95% recording bootstrap interval +5.40 to +9.44).
+We rescored archived development-test predictions previously evaluated during exploration.
+Run `python tools/report_tables.py --check` with NumPy to verify the six CSV files locally.
+
+## Earlier two-detector study
 
 Each configuration combines KAIST with the extra detector and uses a matched re-ranker.
 Each row averages 36 runs from three detector seeds and twelve paired ranking seeds.
@@ -47,8 +54,9 @@ points** on development-test. Adding refinement to the gated, re-ranked system a
 
 | Goal | Start here |
 |---|---|
-| Inspect the results without data or a GPU | [All eight combinations](docs/RESULTS.md) · [Metrics CSV](docs/results/metrics.csv) · [Paired changes CSV](docs/results/contrasts.csv) |
-| Understand the split, training and selection rules | [Experimental design](docs/EXPERIMENTS.md) |
+| Rebuild the final report tables without audio or a GPU | [Single-detector study](docs/results/single_detector/README.md) · [Per-run scores](docs/results/single_detector/runs.csv) |
+| Inspect the earlier two-detector results | [Results](docs/RESULTS.md) · [Metrics](docs/results/metrics.csv) · [Paired changes](docs/results/contrasts.csv) |
+| Understand the earlier two-detector design | [Experimental design](docs/EXPERIMENTS.md) |
 | Audit an existing joint experiment | [Study scripts and workspace layout](refiner_study/README.md) |
 | Inspect the original 97 development-test predictions and protocol | [Original evaluation summary](devtest/README.md) |
 | Explore the standalone three-seed refiner | [Standalone implementation and separate results](dualscale_refiner/README.md) |
@@ -61,5 +69,5 @@ points** on development-test. Adding refinement to the gated, re-ranked system a
 - [devtest](devtest/) holds the original evaluation stages. [evaluation](evaluation/) contains metric helpers. [upstream/kaist](upstream/kaist/) contains the released KAIST source and license.
 - [envs](envs/) stores the training environments. [tools](tools/) includes the v1 release checks. [fine_160ms](fine_160ms/) contains earlier feature experiments.
 
-The repository includes code and aggregate scores. Replaying the study requires external audio
+The repository includes code, anonymized outcomes and aggregate scores. Replaying the study requires external audio
 features, weights, candidate archives and experiment receipts. The v1 data release covers the older pipeline only.
