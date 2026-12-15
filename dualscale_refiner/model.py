@@ -2,11 +2,12 @@
 
 Architecture:
   1. Single-scale 160 ms fine encoder: L2-norm + InputDropout(0.35) + Conv1d(k=3, d=128) + T2A Cross-Attention + FFN.
-  2. Minimal translation-invariant candidate query: side_emb(start/end) + source_emb(orange/green) + log_width.
-     (ZERO 1 Hz BiMamba memory dependency, 100% decoupled from Re-ranker.)
+  2. Minimal translation-invariant candidate query: side_emb(start/end) + source_emb(decoder/saliency) + log_width.
+     The projected query and fine audio are independent of the reranking memory.
   3. Dual-scale local boundary contrast over 5 discrete integer-second shifts Delta in {-2, -1, 0(KEEP), +1, +2}:
      - Narrow window (+/-0.5 s): sharp transient onset/offset contrast [v_left, v_right, inside - outside]
      - Wide window   (+/-1.2 s): sustained event-vs-background contrast [v_left, v_right, inside - outside]
+  4. Each shift logit is a scaled query-key dot product plus a learned shift bias.
 """
 import math
 

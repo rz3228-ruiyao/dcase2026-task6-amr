@@ -1,4 +1,4 @@
-"""Shared KAIST detector I/O. Only training and development-validation splits are exposed."""
+"""Shared KAIST configuration, datasets and prediction formatting."""
 import os
 import hashlib
 import json
@@ -12,7 +12,7 @@ import torch
 import yaml
 
 KAIST = Path(__file__).resolve().parents[1] / "upstream" / "kaist"
-CONFIG = Path(os.environ.get("DCASE_ROOT", "D:/DCASE2026_Task6") + "/manifests/kaist_native_v1")
+CONFIG = KAIST.parents[1] / "configs"
 sys.path.insert(0, str(KAIST / "src"))
 from dataset import StartEndDataset, prepare_batch_inputs, start_end_collate
 from qd_detr import build_model
@@ -20,10 +20,9 @@ from span_utils import span_cxw_to_xx
 
 
 def rebase(p):
-    """Absolute paths under the original root (as stored in configs) mapped onto DCASE_ROOT; identity when it is unset."""
-    s = str(p).replace("\\", "/")
-    root = os.environ.get("DCASE_ROOT")
-    return str(Path(root) / s[len("D:/DCASE2026_Task6"):].lstrip("/")) if root and s.lower().startswith("d:/dcase2026_task6") else p
+    """Resolve paths in the supplied YAML files relative to the dataset root."""
+    root = Path(os.environ.get("DCASE_ROOT", "data"))
+    return str(root / p[5:]) if isinstance(p, str) and p.startswith("DATA/") else p
 
 
 def config(path, device):

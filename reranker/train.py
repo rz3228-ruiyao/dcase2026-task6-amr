@@ -1,44 +1,17 @@
-"""Learned listwise re-ranker over the KAIST System 3 candidate pool (改动 1). KAIST frozen; inputs from build.py.
-
-Examples:
-  train.py --name RR0_s2023 --seed 2023                         MVP: memory, w=2, orange+green, d=128, 1+1 layers
-  train.py --name E0_check --score-only                          no training: rank by raw score -> must equal E0
-Variants: --sources o|g|og  --feature memory|m2d  --w 1|2|4|adapt  --d 64 --layers 2
-          --no-text  --no-set  --no-p  --pointwise
-Selection: earliest epoch with the best development-validation R1@0.7 (352 queries).
-Test (1,347) is scored only with --final, for a locked configuration; predictions are sealed before scoring.
-"""
+"""Pointwise IoU supervision with one query and all its candidate intervals per item."""
 import argparse
 import json
 import math
+from pathlib import Path
 import random
 import time
-from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
-
-from common import RUN, digest, evaluate
-
-
-def load(feature, w, split, sources, prefix=None):
-    # prefix overrides the input name, e.g. memory_w2.0_prof (inside thirds) or memory_w2.0_bv2023 (edge variants)
-    items = torch.load(RUN / "inputs" / f"{prefix or f'{feature}_w{w}'}_{split}.pt", weights_only=False)
-    if sources != "og":
-        keep_src = 0 if sources == "o" else 1
-        out = []
-        for it in items:
-            k = (it["source"] == keep_src).nonzero().squeeze(1)
-            if len(k) == 0:
-                k = torch.arange(len(it["boxes"]))[:1]
-            it = dict(it, boxes=[it["boxes"][i] for i in k.tolist()], score=it["score"][k], source=it["source"][k],
-                      segs=it["segs"][k], segmask=it["segmask"][k], iou=it["iou"][k])
-            out.append(it)
-        items = out
-    return items
-
+from .common import digest, evaluate
 
 def scalars(it, use_p):
     b = torch.tensor(it["boxes"], dtype=torch.float32)
@@ -78,9 +51,7 @@ class Cross(nn.Module):
 
 
 class ReRanker(nn.Module):
-    def __init__(self, D, d=128, layers=1, text=True, setattn=True, K=4, nsrc=2, E=0):
-        # K segments per candidate (4 by default, 7 with inside thirds); nsrc = 2 sources, 3 when edge variants exist.
-        # With the defaults every parameter and random draw is the same as before.
+    def __init__(self, D, d=128, layers=1, text=True, setattn=True, K=4, nsrc=3, E=6):
         super().__init__()
         self.K = K
         self.seg = nn.Sequential(nn.Linear(D, d), nn.LayerNorm(d))
@@ -111,19 +82,13 @@ class ReRanker(nn.Module):
         return self.out(c).squeeze(-1).masked_fill(~cmask, float("-inf"))
 
 
-def loss_fn(logits, iou, cmask, tau, pointwise):
-    if pointwise:
-        z = logits.masked_fill(~cmask, 0)
-        return F.binary_cross_entropy_with_logits(z[cmask], iou[cmask])
-    keep = iou.max(1).values > 0                                  # skip queries whose candidates all have IoU 0
-    if not keep.any():
-        return logits.sum() * 0
-    target = (iou / tau).masked_fill(~cmask, float("-inf")).softmax(1)
-    logp = logits.log_softmax(1).masked_fill(~cmask, 0)
-    return -(target * logp).sum(1)[keep].mean()
+def loss_fn(logits, iou, cmask):
+    z = logits.masked_fill(~cmask, 0)
+    return F.binary_cross_entropy_with_logits(z[cmask], iou[cmask])
 
 
 @torch.no_grad()
+
 def predict(model, items, args, device):
     model.eval()
     scores = []
@@ -139,50 +104,17 @@ def write(path, obj):
     path.write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding="utf8")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--name", required=True)
-    ap.add_argument("--feature", default="memory"); ap.add_argument("--w", default="2.0")
-    ap.add_argument("--sources", default="og", choices=("o", "g", "og"))
-    ap.add_argument("--seed", type=int, default=2023); ap.add_argument("--epochs", type=int, default=100)
-    ap.add_argument("--batch", type=int, default=32); ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--d", type=int, default=128); ap.add_argument("--layers", type=int, default=1)
-    ap.add_argument("--tau", type=float, default=.1)
-    ap.add_argument("--train-frac", type=float, default=1.0)
-    ap.add_argument("--inputs", default=None, help="input name prefix, overrides --feature/--w")
-    for flag in ("no-text", "no-set", "no-p", "pointwise", "score-only", "final"):
-        ap.add_argument("--" + flag, action="store_true")
-    ap.add_argument("--source-count", type=int, default=None, help="reserve source embeddings for paired candidate subsets")
-    args = ap.parse_args()
-    out = RUN / "runs" / args.name
-    out.mkdir(parents=True, exist_ok=False)
-    write(out / "config.json", vars(args) | dict(utc=datetime.now(timezone.utc).isoformat(),
-                                                 code_sha256=digest(__file__)))
-    val = load(args.feature, args.w, "val", args.sources, args.inputs)
-
-    if args.score_only:
-        # RR-check-B: the pipeline ranked by the raw score only must reproduce the author pool (E0).
-        res = {}
-        for split in ("val", "test"):
-            items = val if split == "val" else load(args.feature, args.w, "test", args.sources, args.inputs)
-            res[split], _ = evaluate(items, [it["score"].tolist() for it in items], with_map=True)
-        write(out / "metrics.json", res)
-        print(json.dumps(res))
-        return
-
+def fit(train, val, out, seed):
+    out.mkdir(exist_ok=True, parents=True)
+    # The archived checkpoints reserve three embedding rows. Only IDs 0 and 1 are used.
+    args = SimpleNamespace(seed=seed, d=128, layers=1, no_text=False, no_set=False,
+                           no_p=False, epochs=20, batch=32, lr=1e-4, source_count=3)
+    write(out / "config.json", vars(args))
+    assert all(int(x["source"].max()) < 2 for x in train + val)
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
     torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    train = load(args.feature, args.w, "train", args.sources, args.inputs)
-    if args.train_frac < 1:
-        # Learning curve: keep a fraction of training recordings (not queries). One fixed recording order
-        # (seed 62026, independent of the training seed), so the 25% subset is inside 50%, which is inside 75%.
-        vids = sorted({it["vid"] for it in train})
-        random.Random(62026).shuffle(vids)
-        keep = set(vids[:round(args.train_frac * len(vids))])
-        train = [it for it in train if it["vid"] in keep]
-        write(out / "train_subset.json", dict(frac=args.train_frac, recordings=sorted(keep), queries=len(train)))
     nsrc = max(2, 1 + max(int(it["source"].max()) for it in train + val))
     if args.source_count is not None:
         assert args.source_count >= nsrc
@@ -200,7 +132,7 @@ def main():
         for i in range(0, len(order), args.batch):
             segs, segmask, scal, src, cmask, text, tmask, iou = collate([train[j] for j in order[i:i + args.batch]],
                                                                        not args.no_p, device)
-            loss = loss_fn(model(segs, segmask, scal, src, cmask, text, tmask), iou, cmask, args.tau, args.pointwise)
+            loss = loss_fn(model(segs, segmask, scal, src, cmask, text, tmask), iou, cmask)
             opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
             total += float(loss) * len(cmask)
@@ -220,17 +152,22 @@ def main():
                    weights_sha256=digest(out / "best.pth"))
     (out / "val_per_query.jsonl").write_text("".join(json.dumps(r) + "\n" for r in per), encoding="utf8")
     (out / "curve.jsonl").write_text("".join(json.dumps(r) + "\n" for r in curve), encoding="utf8")
-    if args.final:
-        test = load(args.feature, args.w, "test", args.sources, args.inputs)
-        ts = predict(model, test, args, device)
-        pred = out / "test_scores.json"
-        write(pred, dict(qids=[it["qid"] for it in test], scores=ts))
-        write(out / "test_seal.json", dict(utc=datetime.now(timezone.utc).isoformat(), sha256=digest(pred)))
-        summary["test"], tper = evaluate(test, ts, with_map=True)
-        (out / "test_per_query.jsonl").write_text("".join(json.dumps(r) + "\n" for r in tper), encoding="utf8")
     write(out / "summary.json", summary)
-    print(json.dumps(summary))
+    return summary
+
+
+def score(items, checkpoint, device="cpu"):
+    model = ReRanker(256, K=4, nsrc=3, E=6).to(device)
+    model.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True))
+    return predict(model, items, SimpleNamespace(no_p=False), device)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inputs", type=Path, help="Folder containing train.pt and val.pt")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--seed", type=int, default=2023)
+    args = parser.parse_args()
+    def split(name):
+        return torch.load(args.inputs / (name + ".pt"), map_location="cpu", weights_only=True)
+    fit(split("train"), split("val"), args.output, args.seed)

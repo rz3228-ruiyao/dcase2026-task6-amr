@@ -1,4 +1,4 @@
-"""Extract frozen features locally; see 分工/特征执行.md for invocation."""
+"""Extract frozen audio and text features for CASTELLA and Clotho-Moment."""
 import argparse
 import hashlib
 import io
@@ -242,7 +242,7 @@ def audio_job(rows, cache, opt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["text","audio"])
-    ap.add_argument("corpus",choices=["castella","clotho-moment","dcase2026_eval"])
+    ap.add_argument("corpus",choices=["castella","clotho-moment"])
     ap.add_argument("--jsonl",type=Path,nargs="+",required=True)
     ap.add_argument("--audio",type=Path,nargs="+")
     ap.add_argument("--groups",choices=list(GROUP),nargs="+",default=list(GROUP))

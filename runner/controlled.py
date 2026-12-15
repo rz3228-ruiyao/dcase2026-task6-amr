@@ -27,24 +27,16 @@ class GridDataset:
             anchors = f["features"][:int(duration)]
         if not len(anchors) or anchors.dtype != np.float32:
             raise ValueError(f"Missing FP32 anchors for {vid}")
-        rate = 2 if self.exp in ("G2I", "G2R") else 1
+        rate = 2 if self.exp == "G2R" else 1
         raw = anchors
-        if self.exp == "W2":
-            with np.load(directory.parent / "audio_2s_1hz" / (vid + ".npz")) as f:
-                raw = f["features"]
-            if raw.shape != anchors.shape or raw.dtype != np.float32:
-                raise ValueError(f"Invalid two-second window grid for {vid}")
         if rate == 2:
             raw = np.empty((2 * len(anchors) - 1, 768), np.float32)
             raw[::2] = anchors
-            if self.exp == "G2I":
-                raw[1::2] = (anchors[:-1] + anchors[1:]) * np.float32(0.5)
-            else:
-                with np.load(directory.parent / "audio_2hz_odd" / (vid + ".npz")) as f:
-                    odd = f["features"]
-                if odd.shape != raw[1::2].shape or odd.dtype != np.float32:
-                    raise ValueError(f"Invalid midpoint grid for {vid}")
-                raw[1::2] = odd
+            with np.load(directory.parent / "audio_2hz_odd" / (vid + ".npz")) as f:
+                odd = f["features"]
+            if odd.shape != raw[1::2].shape or odd.dtype != np.float32:
+                raise ValueError(f"Invalid midpoint grid for {vid}")
+            raw[1::2] = odd
         centers = 0.5 + torch.arange(len(raw), dtype=torch.float32) / rate
         edges = torch.cat((centers.new_zeros(1), (centers[1:] + centers[:-1])/2, centers.new_tensor([duration])))
         tef = torch.stack((edges[:-1], edges[1:]), -1) / duration

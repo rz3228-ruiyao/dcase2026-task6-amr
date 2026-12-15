@@ -1,15 +1,6 @@
-*.sha256 text eol=lf
-# Frozen evaluation receipts hash the working-copy bytes of these scripts.
-devtest/*.py text eol=lf
-reranker/build.py text eol=lf
-reranker/common.py text eol=lf
-reranker/xin.py text eol=lf
-reranker/train.py text eol=crlf
-reranker/frozen_kaist.py text eol=crlf
-refiner_study/*.py text eol=lf
-dualscale_refiner/model.py text eol=crlf
-dualscale_refiner/train_and_eval.py text eol=crlf
-docs/results/*.csv text eol=lf
-docs/results/single_detector/*.csv text eol=lf
-docs/results/single_detector/evidence.json text eol=lf
-tools/report_*.py text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.png binary

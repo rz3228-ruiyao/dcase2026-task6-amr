@@ -15,12 +15,17 @@ validation,all,Refine 1Hz,KAIST,341,2.68817204,0.25087444,5.26447106
 validation,all,Rerank interior,KAIST,341,10.48387097,6.41758214,14.55030451
 validation,all,Rerank 1s,KAIST,341,12.24340176,8.23064679,16.27932019
 validation,all,Rerank 4s,KAIST,341,11.73020528,7.80646639,15.67461723
+validation,all,Rerank six features zeroed,KAIST,341,11.92570870,7.95340639,15.98288966
 validation,all,1s gated,1s plain,341,0.19550342,-2.83225944,3.22283610
 validation,all,Gate,0.5s plain,341,2.34604106,-0.57803468,5.23076923
 validation,all,0.5s plain,1s plain,341,1.07526882,-2.36721612,4.51488953
+validation,all,Gate,1s gated,341,3.22580645,-0.46302762,6.97674419
+validation,all,Refine,Refine narrow,341,1.24633431,0.07645260,2.38469246
+validation,all,Refine,Refine wide,341,0.41544477,-0.34417491,1.11608359
 validation,all,Rerank,Rerank 1s,341,0.31769306,-0.59532362,1.24536174
 validation,all,Rerank,Rerank 4s,341,0.83088954,-0.25752701,1.91384515
 validation,all,Rerank interior,Rerank,341,-2.07722385,-4.15518825,0.07166456
+validation,all,Rerank six features zeroed,Rerank,341,-0.63538612,-1.21896445,-0.04748338
 validation,all,Refine 1Hz,Refine,341,-1.34408602,-2.35408832,-0.46428668
 validation,all,Gate+Rerank,Rerank,341,-1.54773542,-5.10377671,1.83149283
 validation,all,Refine+Rerank,Rerank,341,0.21994135,-1.58051306,2.09610759

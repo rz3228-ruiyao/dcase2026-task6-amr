@@ -1,4 +1,4 @@
-split,available_queries,used_queries,used_recordings,hours,queries_per_recording,multiple_intervals,excluded_missing,excluded_duration,baseline_fallback
-train,2182,2069,824,61.85027778,2.51092233,1069,41,72,0
-val,352,341,172,7.62638889,1.98255814,177,9,2,0
-test,1347,1347,566,33.08972222,2.37985866,774,0,0,14
+split,audio_queries,audio_recordings,audio_hours,audio_queries_per_recording,audio_multiple_intervals,available_queries,used_queries,used_recordings,hours,queries_per_recording,multiple_intervals,excluded_missing,excluded_duration,baseline_fallback
+train,2069,824,61.85027778,2.51092233,1069,2182,2069,824,61.85027778,2.51092233,1069,41,72,0
+val,341,172,7.62638889,1.98255814,177,352,341,172,7.62638889,1.98255814,177,9,2,0
+test,1333,559,32.67500000,2.38461538,765,1347,1347,566,33.08972222,2.37985866,774,0,0,14

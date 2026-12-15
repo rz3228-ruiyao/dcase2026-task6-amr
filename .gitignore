@@ -22,5 +22,5 @@ Thumbs.db
 *.part
 /runs/
 /task6_seedcheck/
-/dualscale_refiner/cache/
-/dualscale_refiner/checkpoints/
+/data/
+/outputs/

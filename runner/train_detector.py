@@ -1,4 +1,5 @@
-"""Single-device P1, G1, G2I, G2R and W2 training. No held-out test reader."""
+"""Clotho pretraining and the two detector hops, with or without feature gating."""
+import sys
 import argparse
 import hashlib
 import importlib
@@ -30,7 +31,10 @@ def select(ds, exp, qids, partial, receipts, checked, frozen, stats):
             continue
         root = Path(ds.a_feat_dir)
         files = [root/(m["vid"]+".npz"), Path(ds.q_feat_dir)/("qid"+m["qid"]+".npz")]
-        extra = {"G2R":"audio_2hz_odd", "W2":"audio_2s_1hz"}.get(exp)
+        extra = "audio_2hz_odd" if exp == "G2R" else None
+        if exp != "P1":
+            # Both hops use the same audited recordings (Table 1).
+            files.append(root.parent/"audio_2s_1hz"/(m["vid"]+".npz"))
         if extra:
             files.append(root.parent/extra/(m["vid"]+".npz"))
         available = True
@@ -144,14 +148,14 @@ def main(a):
     if a.logical_batch:
         opt.bsz = a.logical_batch
     if opt.device == "cuda":
-        if not torch.cuda.is_available() or "4080 SUPER" not in torch.cuda.get_device_name():
-            raise RuntimeError("Training requires the allocated RTX 4080 SUPER")
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requested but not available")
         torch.backends.cuda.matmul.allow_tf32 = a.tf32
         torch.backends.cudnn.allow_tf32 = a.tf32
     torch.set_num_threads(a.threads)
     if a.seed is not None:
         opt.seed = a.seed
-    epochs = a.epochs or (10 if pretrain else 40)
+    epochs = a.epochs or opt.n_epoch
     logical, micro = opt.bsz, a.microbatch or opt.bsz
     if not (epochs > 0 and 1 <= micro <= logical):
         raise ValueError("epochs and microbatch must be positive, microbatch <= config bsz")
@@ -188,16 +192,13 @@ def main(a):
             from training_speed import enable_cache
             enable_cache(ds[split])
         print(f"{exp} {split}: {len(ds[split])}/{populations[split]}", flush=True)
-    builtins = ("D0", "D1", "K1", "R1")
-    if a.variant in builtins and exp not in (("P1", "G1") if a.variant == "R1" else ("G1",)):
-        raise ValueError("D0/D1/K1 apply to G1; R1 uses P1 then G1")
-    native, criterion = detector(opt, a.parent if a.variant != "R1" else None)
-    kernel = native.transformer.encoder.uses_official_mamba if a.variant != "R1" else None
-    rate = 2 if exp in ("G2I", "G2R") else 1
+    native, criterion = detector(opt, a.parent)
+    kernel = native.transformer.encoder.uses_official_mamba
+    rate = 2 if exp == "G2R" else 1
     model = native if pretrain else PhysicalDetector(native, rate)
     if not pretrain:
         configure_losses(criterion)
-    if a.triton and a.variant != "R1":
+    if a.triton:
         from cuda_scan import install
         install(native)
     if a.batched_boundary:
@@ -206,12 +207,7 @@ def main(a):
     if a.fast_dn:
         from accelerated_ops import install
         install(native,criterion)
-    if a.variant in builtins:
-        import variants
-        variants.apply_variant(native, a.variant)
-        if a.parent and a.variant == "R1":
-            native.load_state_dict(torch.load(a.parent, map_location="cpu", weights_only=True)["model"], strict=True)
-    elif a.variant:
+    if a.variant:
         # callable(model, criterion, native_config) -> (new_model, new_criterion).
         # Extra variant state is checkpointed alongside the native tensors below.
         module, factory = a.variant.rsplit(":", 1)
@@ -235,13 +231,11 @@ def main(a):
                     code_sha={f:digest(Path(__file__).with_name(f)) for f in
                               ("train_detector.py","controlled.py","detector_io.py")})
     if a.variant:
-        settings["variant_sha"] = digest(variants.__file__ if a.variant in builtins else importlib.import_module(module).__file__)
+        settings["variant_sha"] = digest(importlib.import_module(module).__file__)
     if a.triton or a.cache or a.pack or a.batched_boundary:
         settings.update(triton=a.triton, cache=a.cache, pack=str(a.pack), batched_boundary=a.batched_boundary,
                         speed_sha={f:digest(Path(__file__).with_name(f)) for f in
                                    ("cuda_scan.py","training_speed.py","clotho_pack.py")})
-    if a.calibration:
-        settings["selection_windows"] = [40,200]
     if a.fast_dn or a.bf16:
         settings.update(fast_dn=a.fast_dn,bf16=a.bf16,accelerated_ops_sha=digest(Path(__file__).with_name("accelerated_ops.py")))
     if a.pack:
@@ -271,7 +265,7 @@ def main(a):
         settings["prefix_run_key"]=prior["run_key"]
         settings["prefix_checkpoint_sha"]=digest(a.continue_prefix/"last.pth")
     run_key = key(settings)
-    out = a.out or CONFIG.parents[1]/"runs"/exp/str(opt.seed)/run_key[:12]
+    out = a.out or Path(os.environ.get("DCASE_ROOT", "data"))/"runs"/exp/str(opt.seed)/run_key[:12]
     if not a.resume:
         out.mkdir(parents=True, exist_ok=False)
         write_json(out/"config.json", dict(settings, native=vars(opt), run_key=run_key))
@@ -359,17 +353,6 @@ def main(a):
             if a.variant:
                 payload["train_model"] = model.state_dict()
             save_atomic(out, "best.pth", payload)
-            if a.calibration and epoch <= 40:
-                save_atomic(out, "best_first40.pth", payload)
-        if a.calibration and epoch in (40,200):
-            checkpoint = "best_first40.pth" if epoch == 40 else "best.pth"
-            best_epoch = torch.load(out/checkpoint,map_location="cpu",weights_only=True)["epoch"]
-            chosen = out/f"epoch_{best_epoch:03d}"
-            write_json(out/f"calibration_{epoch}.json",dict(
-                horizon=epoch, current=stats, best_epoch=best_epoch, best_hits=best, n=n,
-                qids_sha=key(settings["qids"]["val"]), model=checkpoint, model_sha256=digest(out/checkpoint),
-                best_predictions=str(chosen/"val_preds.jsonl"), predictions_sha256=digest(chosen/"val_preds.jsonl"),
-                best_continuous=str(chosen/"continuous.jsonl"), current_predictions=str(epoch_dir/"val_preds.jsonl")))
         save_progress(out, model, optimizer, scheduler, epoch, best, run_key)
         write_json(out/"progress.json", dict(completed_epochs=epoch, next=0))
         progress = {}
@@ -381,7 +364,7 @@ def main(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--exp", choices=["P1","G1","G2I","G2R","W2"], required=True)
+    p.add_argument("--exp", choices=["P1","G1","G2R"], required=True, help="Clotho, 1 s hop, or 0.5 s hop")
     p.add_argument("--config", type=Path)
     p.add_argument("--audio-dir", type=Path)
     p.add_argument("--text-dir", type=Path)
@@ -402,7 +385,6 @@ if __name__ == "__main__":
     p.add_argument("--allow-partial", action="store_true")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--checkpoint-every", type=int)
-    p.add_argument("--calibration", action="store_true",help="retain the best model at both 40 and 200 epochs")
     p.add_argument("--stop-file", type=Path)
     p.add_argument("--pack", type=Path)
     p.add_argument("--cache", action="store_true")
@@ -412,5 +394,12 @@ if __name__ == "__main__":
     p.add_argument("--continue-prefix",type=Path)
     p.add_argument("--triton", action="store_true")
     p.add_argument("--batched-boundary", action="store_true")
-    p.add_argument("--variant", help="D0, D1, K1, R1 or module:factory(model,criterion,config)")
-    main(p.parse_args())
+    p.add_argument("--gating", dest="variant", action="store_const", const="fine160_branch:make")
+    args = p.parse_args()
+    if args.variant:
+        if args.exp == "P1":
+            p.error("--gating applies to the CASTELLA detector only")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "detector"))
+        import fine160_branch
+        fine160_branch.patch_dataset()
+    main(args)

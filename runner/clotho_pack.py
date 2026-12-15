@@ -14,7 +14,7 @@ import torch
 from detector_io import CONFIG, config, digest, write_json
 from basic_utils import l2_normalize_np_array
 
-ROOT = CONFIG.parents[1]
+ROOT = Path(os.environ.get("DCASE_ROOT", "data"))
 PACK = ROOT/"runs/single_session/clotho_features_v1"
 
 

@@ -8,7 +8,7 @@ import subprocess
 import urllib.request
 import zipfile
 
-ROOT = Path(os.environ.get("DCASE_ROOT", "D:/DCASE2026_Task6"))
+ROOT = Path(os.environ.get("DCASE_ROOT", "data"))
 MODEL = "m2d_clap_vit_base-80x1001p16x16p16kpBpTI-2025"
 ARCHIVE_SHA = "fd193ae591720df7f1e27ed728ce127e0309b8bd427f0f4b3e5cd17d7ee5e1e1"
 M2D_REV = "3d0c4de9447c404a8d3f9f37e04f53bc902e09b3"

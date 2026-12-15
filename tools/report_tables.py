@@ -66,7 +66,7 @@ def build(evidence):
                     detections.append(dict(system=name, seed=r["detector_seed"], hop_s=r["hop_s"],
                                            gate=r["gate"], selected_epoch=r["epoch"],
                                            decoder_hits=r.get("decoder_hits_at_selection"),
-                                           total_proposals=r["proposals"], combined_hits=int(a[i].sum()),
+                                           total_candidate_intervals=r["candidate_intervals"], combined_hits=int(a[i].sum()),
                                            weights_sha256=r["weights_sha256"],
                                            epoch_predictions_sha256=r["predictions_sha256"],
                                            native_sha256=r.get("native_sha256")))
@@ -111,7 +111,9 @@ def build(evidence):
                 assert [r["downstream_seed"] for r in v] == [r["downstream_seed"] for r in systems["Rerank"]]
         for left, right in [
             ("1s gated", "1s plain"), ("Gate", "0.5s plain"), ("0.5s plain", "1s plain"),
+            ("Gate", "1s gated"), ("Refine", "Refine narrow"), ("Refine", "Refine wide"),
             ("Rerank", "Rerank 1s"), ("Rerank", "Rerank 4s"), ("Rerank interior", "Rerank"),
+            ("Rerank six features zeroed", "Rerank"),
             ("Refine 1Hz", "Refine"), ("Gate+Rerank", "Rerank"), ("Refine+Rerank", "Rerank"),
             ("Gate+Refine+Rerank", "Refine+Rerank"), ("Gate+Refine+Rerank", "Gate+Rerank")
         ]:
@@ -140,9 +142,12 @@ def build(evidence):
         for label, mask in (("rank 1", base == 1), ("ranks 2-10", ten > base),
                             ("below 10 or absent", ten == 0), ("all", all_queries)):
             changes("Rerank vs KAIST", label, base, ranked, mask)
-        same = matrix("Refine+Rerank", "same_winner").astype(bool)
-        for label, mask in (("same winner", same), ("different winner", ~same), ("all", all_queries)):
-            changes("Add refinement to reranking", label, ranked, both, mask)
+        # Use the same original first choice in all three comparisons, including
+        # queries with no correct candidate among the original misses.
+        for name in ("Rerank", "Rerank interior", "Rerank six features zeroed"):
+            for label, mask in (("KAIST hit", base == 1), ("KAIST miss", base == 0)):
+                changes(name + " vs KAIST", label, base, first[name], mask)
+        changes("Add refinement to reranking", "all", ranked, both, all_queries)
         plain = matrix("0.5s plain", "covered")
         gated = matrix("Gate", "covered")
         assert [r["detector_seed"] for r in systems["0.5s plain"]] == [
@@ -153,13 +158,11 @@ def build(evidence):
             changes("Gating at 0.5s hop", label, first["0.5s plain"], first["Gate"], mask)
         ka, ga = matrix("KAIST", "covered"), matrix("Gate", "covered")
         for label, mask in (("both cover", ka*ga == 1), ("only KAIST", ka > ga),
-                            ("only gated", ga > ka), ("exactly one", ga != ka)):
+                            ("only gated", ga > ka), ("exactly one", ga != ka), ("all", np.ones_like(ga))):
+            # Keep the same two lists and query split when comparing the two rankings.
+            changes("Switch detector without reranking", label, base, first["Gate"], mask)
             changes("Switch detector before reranking", label, np.tile(ranked, (3, 1)),
                     first["Gate+Rerank"], np.repeat(mask, 12, axis=0))
-        changes("Top ten after refinement and reranking", "both miss at rank 1",
-                matrix("Rerank", "top10"), matrix("Refine+Rerank", "top10"), ranked+both == 0)
-        changes("Top ten after refinement and reranking", "all",
-                matrix("Rerank", "top10"), matrix("Refine+Rerank", "top10"), all_queries)
         changes("Recovery by reranking alone", "new hits from refinement alone",
                 base, ranked, refined > base)
     return {name + ".csv": table(rows) for name, rows in [

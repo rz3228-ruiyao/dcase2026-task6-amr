@@ -92,7 +92,7 @@ def detector_run(path, ids, truth, seed, epoch, weight, hop, gate, native=None):
     m = dict(first=int(a[:, 0].sum()), r10_07=100*a[:, 2].mean(),
              coverage=100*a[:, 4].mean(), mAP=ap)
     result = encode(m, a, seed)
-    result.update(hop_s=hop, gate=gate, epoch=epoch, proposals=sum(sizes),
+    result.update(hop_s=hop, gate=gate, epoch=epoch, candidate_intervals=sum(sizes),
                   weights_sha256=sha(weight), predictions_sha256=sha(path))
     return result
 
@@ -161,7 +161,12 @@ def describe_cohorts(study, data, val, test):
             with wave.open(str(raw)) as f:
                 assert f.getnframes()/f.getframerate() - rows[q]["duration"] >= 1
             length += 1
-        output.append(dict(split=split, available_queries=len(rows), used_queries=len(used),
+        audio = {q for q, ok in zip(test["qids"], test["common"], strict=True) if ok} if split == "test" else used
+        audio_spans = {rows[q]["vid"]: rows[q]["duration"] for q in audio}
+        output.append(dict(split=split, audio_queries=len(audio), audio_recordings=len(audio_spans),
+                           audio_hours=sum(audio_spans.values())/3600,
+                           audio_queries_per_recording=len(audio)/len(audio_spans),
+                           audio_multiple_intervals=sum(len(rows[q]["relevant_windows"]) > 1 for q in audio), available_queries=len(rows), used_queries=len(used),
                            used_recordings=len(spans), hours=sum(spans.values())/3600,
                            queries_per_recording=len(used)/len(spans),
                            multiple_intervals=sum(len(rows[q]["relevant_windows"]) > 1 for q in used),
@@ -203,7 +208,7 @@ def pack(archive, data, released):
         else:
             models[name] = runs
 
-    # Preserve proposal identity across boundary adjustments, before deduplication.
+    # Preserve candidate identity across boundary adjustments, before deduplication.
     controls = read(ref / "COMPLETE.json")["code"]["controls"]
     locked = read(ref / "joint/sealed.json")["scores"]
     for seed, item in zip(seeds, models["Refine+Rerank"], strict=True):
@@ -224,8 +229,9 @@ def pack(archive, data, released):
                         for row, a in zip(meta, extra[k][0], strict=True)]
     prior = read(archive / "paired_v2/paired.json")
     assert seeds == prior["reranker_seeds"]
-    proposals = lines(data / "runs/full_combination/released/val/predictions.jsonl")
-    for tag, name in [("inside", "Rerank interior"), ("w1", "Rerank 1s"), ("w4", "Rerank 4s")]:
+    candidates = lines(data / "runs/full_combination/released/val/predictions.jsonl")
+    for tag, name in [("inside", "Rerank interior"), ("w1", "Rerank 1s"), ("w4", "Rerank 4s"),
+                      ("zero6", "Rerank six features zeroed")]:
         models[name] = []
         for seed in seeds:
             folder = paired / "runs" / f"KA_A_{tag}_s{seed}"
@@ -234,7 +240,7 @@ def pack(archive, data, released):
             # Training summaries do not deduplicate. Use the reported final order.
             submitted, raw = [], []
             for q, scores in zip(ids, logits["scores"], strict=True):
-                cand = proposals[q]
+                cand = candidates[q]
                 boxes = [x[1:3] for x in sorted(cand["decoder"])] + [x[:2] for x in cand["green"]]
                 assert len(scores) == len(boxes)
                 seen, ranked = set(), []
